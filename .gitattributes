@@ -1,0 +1,8 @@
+# Scripts shell precisam de LF: com CRLF o /bin/sh falha com `$'\r': command not found`.
+*.sh text eol=lf
+
+# Config do Alloy e da stack: normaliza para LF também (mescla limpa entre SOs).
+*.alloy text eol=lf
+
+# Dockerfile: CRLF na diretiva de instrucao quebra builds em alguns parsers.
+Dockerfile text eol=lf

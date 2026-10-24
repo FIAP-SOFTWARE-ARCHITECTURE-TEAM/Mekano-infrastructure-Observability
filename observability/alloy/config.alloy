@@ -1,0 +1,38 @@
+discovery.docker "docker" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "docker_logs" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service_name"
+  }
+}
+
+loki.source.docker "docker_logs" {
+  host = "unix:///var/run/docker.sock"
+
+  targets = discovery.docker.docker.targets
+
+  labels = {
+    job = "docker",
+  }
+
+  relabel_rules = discovery.relabel.docker_logs.rules
+
+  forward_to = [loki.write.application_name.receiver]
+}
+
+loki.write "application_name" {
+  endpoint {
+    url          = sys.env("LOKI_PUSH_URL")
+    bearer_token = sys.env("LOKI_PUSH_TOKEN")
+  }
+}
+
+livedebugging {
+  enabled = true
+}

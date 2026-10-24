@@ -1,0 +1,4 @@
+# Copie para terraform.tfvars e ajuste o nome do bucket (precisa ser único global).
+aws_region       = "us-east-2"
+state_bucket_name = "observability-stack-tfstate-SEUID"
+lock_table_name   = "observability-stack-tflock"

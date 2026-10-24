@@ -1,0 +1,97 @@
+variable "aws_region" {
+  description = "Região AWS de provisionamento."
+  type        = string
+  default     = "us-east-2"
+}
+
+variable "environment" {
+  description = "Nome do ambiente (usado em tags)."
+  type        = string
+  default     = "prod"
+}
+
+variable "vpc_cidr" {
+  description = "CIDR block da VPC."
+  type        = string
+  default     = "10.0.0.0/16"
+}
+
+variable "availability_zones" {
+  description = "AZs utilizadas pelas subnets."
+  type        = list(string)
+  default     = ["us-east-2a", "us-east-2b"]
+}
+
+variable "public_subnet_cidrs" {
+  description = "CIDRs das subnets públicas (ALB e NAT Gateway)."
+  type        = list(string)
+  default     = ["10.0.0.0/20", "10.0.16.0/20"]
+}
+
+variable "private_subnet_cidrs" {
+  description = "CIDRs das subnets privadas (tasks ECS Fargate)."
+  type        = list(string)
+  default     = ["10.0.128.0/20", "10.0.144.0/20"]
+}
+
+variable "ecr_repositories" {
+  description = "Nomes dos repositórios ECR privados."
+  type        = list(string)
+  default = [
+    "mekano-observability/grafana",
+    "mekano-observability/prometheus",
+    "mekano-observability/loki",
+    "mekano-observability/alloy",
+  ]
+}
+
+variable "ecr_image_tag_mutability" {
+  description = "Mutabilidade das tags das imagens (MUTABLE permite sobrescrever ':latest' no CD)."
+  type        = string
+  default     = "MUTABLE"
+
+  validation {
+    condition     = contains(["MUTABLE", "IMMUTABLE"], var.ecr_image_tag_mutability)
+    error_message = "ecr_image_tag_mutability deve ser MUTABLE ou IMMUTABLE."
+  }
+}
+
+variable "grafana_image_tag" {
+  description = "Tag da imagem do Grafana usada na task definition."
+  type        = string
+  default     = "latest"
+}
+
+variable "ecs_cluster_name" {
+  description = "Nome do cluster ECS."
+  type        = string
+  default     = "observability-cluster"
+}
+
+variable "ecs_service_name" {
+  description = "Nome do serviço ECS do Grafana (deve bater com ECS_SERVICE_GRAFANA no cd.yml)."
+  type        = string
+  default     = "grafana-task-service"
+}
+
+variable "alb_name" {
+  description = "Nome do Application Load Balancer."
+  type        = string
+  default     = "alb-observability"
+}
+
+variable "target_group_name" {
+  description = "Nome do target group do Grafana."
+  type        = string
+  default     = "tg-grafana"
+}
+
+variable "health_check_path" {
+  description = "Caminho de health check do Grafana."
+  type        = string
+  default     = "/api/health"
+}
+
+# As variáveis OIDC/role (github_oidc_subject, terraform_role_name,
+# terraform_role_policy_arns) vivem em bootstrap/variables.tf — o role de CI
+# pertence ao bootstrap, não à infraestrutura destruível.

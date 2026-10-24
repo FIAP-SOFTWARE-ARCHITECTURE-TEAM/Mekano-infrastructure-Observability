@@ -1,0 +1,119 @@
+name: Terraform - Observability
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Ação do Terraform"
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+      confirm:
+        description: "Para destroy, digite exatamente: destroy"
+        required: false
+        default: ""
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: terraform-observability
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  TF_IN_AUTOMATION: "true"
+  # Conta AWS onde o role GitHubActionsTerraformRole e o provider OIDC existem.
+  # Usado apenas pelos passos de diagnóstico para comparação.
+  EXPECTED_ACCOUNT_ID: "563691830014"
+
+jobs:
+  terraform:
+    name: Terraform ${{ github.event.inputs.action }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Debug OIDC claims
+        run: |
+          TOKEN=$(curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          PAYLOAD=$(echo $TOKEN | cut -d. -f2 | tr '_-' '/+')
+          while [ $(( ${#PAYLOAD} % 4 )) -ne 0 ]; do PAYLOAD="${PAYLOAD}="; done
+          echo "$PAYLOAD" | base64 -d | jq '{sub, aud, repository, ref, job_workflow_ref}'
+
+      - name: "Diagnóstico: trust policy esperada x secret"
+        env:
+          ROLE_ARN: ${{ secrets.AWS_TERRAFORM_ROLE_TO_ASSUME }}
+        run: |
+          echo "=== O que a trust policy do role exige (StringEquals) ==="
+          echo "sub: repo:brasilgiovanni@61767099/observability-stack-opensource@1380532969:ref:refs/heads/main"
+          echo "aud: sts.amazonaws.com"
+          echo ""
+          echo "=== Contexto deste run ==="
+          echo "github.ref: $GITHUB_REF"
+          echo "github.repository: $GITHUB_REPOSITORY"
+          echo ""
+          echo "=== Secret AWS_TERRAFORM_ROLE_TO_ASSUME ==="
+          if [ -z "$ROLE_ARN" ]; then
+            echo "SECRET NAO DEFINIDO (vazio). Cadastre-o conforme o passo 6 do tutorial."
+          else
+            echo "definido: sim | tamanho: ${#ROLE_ARN} caracteres"
+            echo "account id extraído do ARN: $(echo "$ROLE_ARN" | cut -d: -f5)"
+            echo "role name extraído do ARN: $(echo "$ROLE_ARN" | cut -d/ -f2-)"
+            echo "ARN esperado para a conta atual: arn:aws:iam::${EXPECTED_ACCOUNT_ID}:role/GitHubActionsTerraformRole"
+          fi
+
+      - name: Guard (destroy precisa de confirmação)
+        if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.confirm != 'destroy' }}
+        run: |
+          echo "Confirmação inválida para destroy. Informe confirm=destroy."
+          exit 1
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Trust policy real do role no AWS (drift check)
+        run: |
+          aws iam get-role --role-name GitHubActionsTerraformRole \
+            --query 'Role.{Arn:Arn,AssumeRolePolicyDocument:AssumeRolePolicyDocument}' \
+            --output json
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Terraform Init
+        run: terraform init -backend-config=backend.hcl
+
+      - name: Terraform Format
+        run: terraform fmt -check
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        if: ${{ github.event.inputs.action == 'plan' || github.event.inputs.action == 'apply' }}
+        run: terraform plan -input=false -no-color
+
+      - name: Terraform Apply
+        if: ${{ github.event.inputs.action == 'apply' }}
+        run: terraform apply -input=false -auto-approve -no-color
+
+      - name: Terraform Destroy
+        if: ${{ github.event.inputs.action == 'destroy' }}
+        run: terraform destroy -input=false -auto-approve -no-color

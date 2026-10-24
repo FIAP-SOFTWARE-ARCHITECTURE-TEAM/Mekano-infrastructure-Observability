@@ -1,0 +1,24 @@
+# Copie para terraform.tfvars e ajuste conforme necessário.
+aws_region  = "us-east-2"
+environment = "prod"
+
+# As variáveis OIDC/role (github_oidc_subject, terraform_role_name,
+# terraform_role_policy_arns) vivem em bootstrap/terraform.tfvars — o role de CI
+# pertence ao bootstrap, não à infraestrutura destruível.
+
+# --- Métricas do MEKANO-API ---------------------------------------------------
+# URL completa do endpoint de métricas. Enquanto vazio, o Prometheus não raspa
+# nada e os painéis mostram NO-DATA (comportamento desejado se a API estiver fora).
+# api_metrics_url = "https://api.exemplo.com/q/metrics"
+
+# --- Ingestão de logs ---------------------------------------------------------
+# Token do header `Authorization: Bearer <token>` exigido pelo ALB no /loki/*.
+# Se vazio, o Terraform gera um token aleatório (veja `terraform output -raw alloy_ingest_token`).
+# alloy_ingest_token = "sUmTokenSeguro123"
+
+# --- Capacidade (valores padrão) ----------------------------------------------
+# ephemeral_storage_gib = 21
+# prometheus_cpu        = 512
+# prometheus_memory     = 1024
+# loki_cpu              = 512
+# loki_memory           = 1024

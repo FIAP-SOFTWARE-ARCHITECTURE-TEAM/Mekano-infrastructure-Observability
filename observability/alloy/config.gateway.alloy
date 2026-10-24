@@ -1,0 +1,35 @@
+// Gateway de ingestão de logs (ECS Fargate).
+//
+// Agentes remotos (ex.: Alloy rodando junto do MEKANO-API) enviam logs pela
+// Loki push API em /loki/api/v1/push. O endpoint fica atrás do ALB, que só
+// encaminha requisições com o header `Authorization: Bearer <token>`.
+//
+// LOKI_PUSH_URL   obrigatório — definida na task definition, aponta para o Loki
+//                 descoberto via Cloud Map (ex.: http://loki.observability.local:3100/loki/api/v1/push)
+// LOKI_PUSH_TOKEN opcional — valor do token que o ALB exige. Não é usado na AWS
+//                 (o Alloy fala direto com o Loki, sem ALB), mas é útil quando
+//                 esta mesma config roda fora da stack e aponta para o ALB.
+
+loki.source.api "ingest" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = 8080
+  }
+
+  labels = {
+    source = "remote",
+  }
+
+  forward_to = [loki.write.gateway.receiver]
+}
+
+loki.write "gateway" {
+  endpoint {
+    url          = sys.env("LOKI_PUSH_URL")
+    bearer_token = sys.env("LOKI_PUSH_TOKEN")
+  }
+}
+
+livedebugging {
+  enabled = true
+}

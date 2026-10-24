@@ -1,0 +1,126 @@
+name: CD - Observability
+
+# Execução exclusivamente manual
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # Necessário para autenticação OIDC com a AWS
+  contents: read    # Necessário para fazer checkout do código
+
+env:
+  AWS_REGION: us-east-2
+  ECR_REPOSITORY_GRAFANA: mekano-observability/grafana
+  ECR_REPOSITORY_PROMETHEUS: mekano-observability/prometheus
+  ECR_REPOSITORY_LOKI: mekano-observability/loki
+  ECR_REPOSITORY_ALLOY: mekano-observability/alloy
+  ECS_CLUSTER: observability-cluster
+  ECS_SERVICE_GRAFANA: grafana-task-service
+  ECS_SERVICE_PROMETHEUS: prometheus-task-service
+  ECS_SERVICE_LOKI: loki-task-service
+  ECS_SERVICE_ALLOY: alloy-task-service
+
+jobs:
+  deploy:
+    name: Build, Push to ECR & Deploy to ECS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Debug OIDC claims
+        run: |
+          TOKEN=$(curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
+          while [ $(( ${#PAYLOAD} % 4 )) -ne 0 ]; do PAYLOAD="${PAYLOAD}="; done
+          echo "$PAYLOAD" | base64 -d | jq '{sub, aud, repository, ref, environment, job_workflow_ref}'
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # --- GRAFANA ---
+      - name: Build Grafana image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $REGISTRY/$ECR_REPOSITORY_GRAFANA:$IMAGE_TAG -t $REGISTRY/$ECR_REPOSITORY_GRAFANA:latest ./observability/grafana
+
+      - name: Verify Grafana image content (dashboards + provisioning)
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          IMG="$REGISTRY/$ECR_REPOSITORY_GRAFANA:$IMAGE_TAG"
+          # Bug histórico: com o layout errado de /etc/grafana/provisioning, o Grafana
+          # ignorava os providers e os dashboards não carregavam. Falhar aqui é melhor
+          # do que descobrir na UI.
+          echo "Conteudo de /var/lib/grafana/dashboards:"
+          docker run --rm --entrypoint ls "$IMG" /var/lib/grafana/dashboards
+          for f in system_metrics.json os_flow_monitoring.json loki.json; do
+            docker run --rm --entrypoint ls "$IMG" "/var/lib/grafana/dashboards/$f" > /dev/null
+          done
+          for f in \
+            /etc/grafana/provisioning/dashboards/dashboards.yml \
+            /etc/grafana/provisioning/datasources/datasource.yml \
+            /etc/grafana/provisioning/alerting/alerting.yml \
+            /etc/grafana/provisioning/alerting/contact-points.yml; do
+            docker run --rm --entrypoint ls "$IMG" "$f" > /dev/null
+          done
+          echo "Dashboards e provisioning presentes na imagem."
+
+      - name: Push Grafana image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker push $REGISTRY/$ECR_REPOSITORY_GRAFANA:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REPOSITORY_GRAFANA:latest
+
+      # --- PROMETHEUS ---
+      - name: Build, tag, and push Prometheus image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $REGISTRY/$ECR_REPOSITORY_PROMETHEUS:$IMAGE_TAG -t $REGISTRY/$ECR_REPOSITORY_PROMETHEUS:latest ./observability/prometheus
+          docker push $REGISTRY/$ECR_REPOSITORY_PROMETHEUS:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REPOSITORY_PROMETHEUS:latest
+
+      # --- LOKI ---
+      - name: Build, tag, and push Loki image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $REGISTRY/$ECR_REPOSITORY_LOKI:$IMAGE_TAG -t $REGISTRY/$ECR_REPOSITORY_LOKI:latest ./observability/loki
+          docker push $REGISTRY/$ECR_REPOSITORY_LOKI:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REPOSITORY_LOKI:latest
+
+      # --- ALLOY ---
+      - name: Build, tag, and push Alloy image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $REGISTRY/$ECR_REPOSITORY_ALLOY:$IMAGE_TAG -t $REGISTRY/$ECR_REPOSITORY_ALLOY:latest ./observability/alloy
+          docker push $REGISTRY/$ECR_REPOSITORY_ALLOY:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REPOSITORY_ALLOY:latest
+
+      # --- UPDATE ECS SERVICES ---
+      - name: Deploy services to Amazon ECS
+        run: |
+          for SERVICE in ${{ env.ECS_SERVICE_GRAFANA }} ${{ env.ECS_SERVICE_PROMETHEUS }} ${{ env.ECS_SERVICE_LOKI }} ${{ env.ECS_SERVICE_ALLOY }}; do
+            echo "::group::Atualizando ${SERVICE}"
+            aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service "$SERVICE" --force-new-deployment
+            echo "::endgroup::"
+          done

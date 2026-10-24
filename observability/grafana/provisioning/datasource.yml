@@ -1,0 +1,21 @@
+apiVersion: 1
+
+# As URLs vêm de variáveis de ambiente (provisioning do Grafana faz a
+# interpolação de $VAR / ${VAR}). No compose os valores têm default em
+# docker-compose.yml; no ECS vêm da task definition (nomes do Cloud Map).
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: ${PROMETHEUS_URL}
+    isDefault: true
+    editable: false
+
+  - name: Loki
+    type: loki
+    access: proxy
+    url: ${LOKI_URL}
+    isDefault: false
+    editable: false
+    jsonData:
+      maxLines: 500
