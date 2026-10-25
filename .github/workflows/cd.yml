@@ -9,7 +9,7 @@ permissions:
   contents: read    # Necessário para fazer checkout do código
 
 env:
-  AWS_REGION: us-east-2
+  AWS_REGION: us-east-1
   ECR_REPOSITORY_GRAFANA: mekano-observability/grafana
   ECR_REPOSITORY_PROMETHEUS: mekano-observability/prometheus
   ECR_REPOSITORY_LOKI: mekano-observability/loki

@@ -8,7 +8,7 @@ security groups, ECR, cluster ECS Fargate, ALB, serviço de discovery privado
 role que o `terraform.yml` usa para autenticar.
 
 - **Cloud:** AWS
-- **Região:** `us-east-2` (Ohio)
+- **Região:** `us-east-1` (N. Virginia)
 - **State:** S3 (versionado) + lock no DynamoDB
 - **Execução:** local (bootstrap e 1º apply) e GitHub Actions (OIDC)
 
@@ -62,14 +62,14 @@ terraform/
 
 O Terraform não consegue criar o bucket que guarda o próprio state. Por isso o
 backend é criado uma vez, com state local, em `terraform/bootstrap/`. O bootstrap
-também cria o role OIDC `GitHubActionsTerraformRole` (usado pelo `terraform.yml`)
+também cria o role OIDC `MekanoObservabilityTerraformRole` (usado pelo `terraform.yml`)
 — vivendo aqui, ele sobrevive ao destroy da infra principal.
 
 ```powershell
 cd terraform/bootstrap
 Copy-Item terraform.tfvars.example terraform.tfvars
 
-# Edite terraform.tfvars e defina um state_bucket_name único (ex.: inclua um sufixo)
+# Os nomes no exemplo já estão definidos para este projeto.
 terraform init
 terraform apply
 ```
@@ -125,8 +125,8 @@ Em **Settings → Secrets and variables → Actions**:
 
 | Secret | Valor | Usado por |
 | --- | --- | --- |
-| `AWS_ROLE_TO_ASSUME` | ARN do role OIDC já existente (deploy ECR/ECS) | `cd.yml` |
-| `AWS_TERRAFORM_ROLE_TO_ASSUME` | saída de `terraform output terraform_role_arn` (rodado em `terraform/bootstrap/`) | `terraform.yml` |
+| `AWS_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/github-actions-mekano-observability-deploy-role` | `cd.yml` |
+| `AWS_TERRAFORM_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/MekanoObservabilityTerraformRole` | `terraform.yml` |
 
 Nenhuma chave de acesso estática é necessária — ambos usam OIDC.
 
@@ -175,7 +175,7 @@ ordem correta de destruição:
 6. **Route tables**, **subnets** e **security groups**.
 7. **VPC**.
 8. **ECR** (`force_delete = true` apaga mesmo com imagens).
-9. Role de execução ECS. (O role `GitHubActionsTerraformRole` **não** é destruído — vive no bootstrap.)
+9. Role de execução ECS. (O role `MekanoObservabilityTerraformRole` **não** é destruído — vive no bootstrap.)
 
 > **A ordem acima é a dependência do grafo, não a ordem de criação.** Se você
 > quiser destruir componente a componente (ex.: só o Alloy), use
@@ -191,7 +191,7 @@ ordem correta de destruição:
 - **State:** garanta que está usando o mesmo backend (`backend.hcl`) do apply;
   para runs no Actions, o state está no S3.
 - **Bootstrap:** o bucket de state, a tabela de lock e o role
-  `GitHubActionsTerraformRole` **não** são destruídos pelo `destroy` do diretório
+  `MekanoObservabilityTerraformRole` **não** são destruídos pelo `destroy` do diretório
   principal (pertencem ao projeto separado em `terraform/bootstrap/`). O role
   precisa sobreviver para que o próprio `terraform.yml` consiga autenticar em
   runs futuros. Para zerar tudo (só quando não for mais usar): `cd
@@ -229,14 +229,14 @@ ordem correta de destruição:
   `12345` (servidor HTTP nativo do Alloy), não no de ingestão.
 - **Prometheus sem UI pública:** acessível só de dentro da VPC
   (`http://prometheus.observability.local:9090`).
-- **NAT único em `us-east-2a`:** as rotas das duas subnets privadas apontam para o
+- **NAT único em `us-east-1a`:** as rotas das duas subnets privadas apontam para o
   mesmo NAT. Se a AZ-a falhar, a saída de rede da AZ-b é afetada.
 - **Role de Terraform amplo:** por padrão usa `AdministratorAccess`. Substitua por
   uma policy escopada via `terraform_role_policy_arns` (em
   `bootstrap/variables.tf` / `bootstrap/terraform.tfvars`) se necessário.
 - **Trust policy restrita a `main`:** o role de Terraform aceita apenas a claim
-  `repo:brasilgiovanni@61767099/observability-stack-opensource@1380532969:ref:refs/heads/main`.
-  O formato inclui os IDs de owner/repo (`repo:<owner_id>@<owner>/<repo_id>@<repo>:ref:<ref>`)
+  `repo:FIAP-SOFTWARE-ARCHITECTURE-TEAM@285525764/Mekano-infrastructure-Observability@1432497218:ref:refs/heads/main`.
+  O formato inclui os IDs de owner/repo (`repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:<ref>`)
   — o GitHub passou a emitir a `sub` assim como proteção anti-replay; o valor real
   aparece no log do passo "Debug OIDC claims" do workflow (veja o guia em
   `docs/First-Run-Project-Tutorial.md`). Para testar em outra branch, ajuste

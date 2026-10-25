@@ -2,10 +2,10 @@
 
 Guia de continuação do provisionamento do zero da stack de observabilidade.
 Status atual: **Terraform e AWS CLI já instalados no Windows**; infraestrutura
-na AWS está vazia, exceto o usuário `giovanni-admin`, o Identity Provider OIDC
-do GitHub e o role IAM usado pelo `AWS_ROLE_TO_ASSUME` (todos preservados).
+na AWS preserva o usuário `giovanni-admin`, o Identity Provider OIDC e os
+recursos do projeto pessoal; este projeto usa roles dedicadas.
 
-- **Região:** `us-east-2`
+- **Região:** `us-east-1`
 - **Workflows do GitHub Actions são manuais** (`workflow_dispatch`) — merge em
   `main` não dispara nada por design.
 - **Secrets já existentes/ necessários no GitHub**
@@ -13,8 +13,8 @@ do GitHub e o role IAM usado pelo `AWS_ROLE_TO_ASSUME` (todos preservados).
 
 | Secret | Situação |
 | --- | --- |
-| `AWS_ROLE_TO_ASSUME` | Já existe (role OIDC de deploy ECR/ECS, preservado na AWS) |
-| `AWS_TERRAFORM_ROLE_TO_ASSUME` | **Pendente** — criar no passo 5 com o output do apply |
+| `AWS_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/github-actions-mekano-observability-deploy-role` |
+| `AWS_TERRAFORM_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/MekanoObservabilityTerraformRole` |
 
 ---
 
@@ -30,14 +30,14 @@ Se o `giovanni-admin` ainda não tiver access key: console AWS → IAM → Users
 - Acesse o terminal powershell do windows e digite o comando abaixo:
 
 ```powershell
-aws configure        # Access key ID, Secret, região us-east-2
+aws configure        # Access key ID, Secret, região us-east-1
 ```
 
 O terminal vai solicitar quatro informações em sequência. Insira-os conforme abaixo:
 
 - AWS Access Key ID [None]: Cole o Access Key ID que você acabou de copiar da AWS e aperte Enter.
 - AWS Secret Access Key [None]: Cole a Secret Access Key que você anotou e aperte Enter.
-- Default region name [None]: Digite us-east-2 (que é a nossa região definida no guia) e aperte Enter.
+- Default region name [None]: Digite us-east-1 (que é a nossa região definida no guia) e aperte Enter.
 - Default output format [None]: Apenas aperte Enter para deixar em branco (o padrão é aceitável).
 
 - No final para conferir se configurou corretamente digite o comando abaixo em um novo terminal:
@@ -50,14 +50,11 @@ aws sts get-caller-identity   # confirma autenticação
 
 O Terraform não cria o bucket que guarda o próprio state — por isso o mini
 projeto em `terraform/bootstrap/` roda uma vez, com state local. Ele também cria
-o role OIDC `GitHubActionsTerraformRole` (sobrevive ao destroy principal).
+o role OIDC `MekanoObservabilityTerraformRole` (sobrevive ao destroy principal).
 
 ```powershell
 cd terraform\bootstrap
 Copy-Item terraform.tfvars.example terraform.tfvars
-# Edite terraform.tfvars: troque "SEUID" por um sufixo próprio.
-# Nome de bucket S3 é único globalmente, ex.:
-#   state_bucket_name = "observability-stack-tfstate-giovanni"
 terraform init
 terraform apply
 terraform output backend_config
@@ -89,7 +86,7 @@ terraform apply
 ```powershell
 cd terraform\bootstrap
 terraform output terraform_role_arn
-# => arn:aws:iam::<conta>:role/GitHubActionsTerraformRole
+# => arn:aws:iam::563691830014:role/MekanoObservabilityTerraformRole
 ```
 
 Crie o secret `AWS_TERRAFORM_ROLE_TO_ASSUME` com esse ARN no GitHub.
@@ -107,7 +104,7 @@ força novo deployment nos 4 serviços ECS.
 `destroy` exige `confirm=destroy`.
 
 > A trust policy do role de Terraform só aceita a claim
-> `repo:brasilgiovanni@61767099/observability-stack-opensource@1380532969:ref:refs/heads/main` —
+> `repo:FIAP-SOFTWARE-ARCHITECTURE-TEAM@285525764/Mekano-infrastructure-Observability@1432497218:ref:refs/heads/main` —
 > selecione a branch `main` ao disparar o workflow.
 
 ---
@@ -117,7 +114,7 @@ força novo deployment nos 4 serviços ECS.
 Após o apply, observe: **S3** (bucket de state), **DynamoDB** (tabela de lock),
 **VPC**, **ECR** (4 repositórios vazios antes do CD), **ECS** (cluster + 4
 serviços), **EC2 → Load Balancers**, **IAM → Identity providers** (OIDC do
-GitHub) e **IAM → Roles** (`GitHubActionsTerraformRole`, criado pelo bootstrap).
+GitHub) e **IAM → Roles** (`MekanoObservabilityTerraformRole`, criado pelo bootstrap).
 
 ## Desprovisionamento
 

@@ -22,7 +22,7 @@ Para que sua máquina e o Terraform possam interagir com a sua conta AWS atravé
    ```
    - Insira o seu **Access Key ID**.
    - Insira a sua **Secret Access Key**.
-   - Defina a região padrão como **`us-east-2`**.
+   - Defina a região padrão como **`us-east-1`**.
    - Pressione *Enter* para deixar o formato de saída em branco.
 
 3. **Confirmar a Autenticação:**
@@ -46,7 +46,7 @@ Como o Terraform precisa armazenar o arquivo de estado (*state*) de forma remota
      ```powershell
      Copy-Item terraform.tfvars.example terraform.tfvars
      ```
-   - Edite o arquivo `terraform.tfvars` definindo um nome de bucket exclusivo globalmente (ex: `state_bucket_name = "observability-stack-tfstate-giovanni"`).
+   - Mantenha os nomes definidos no `terraform.tfvars.example`: `mekano-observability-tfstate` e `mekano-observability-tflock`.
    - Inicialize e aplique o Terraform do bootstrap:
      ```powershell
      terraform init
@@ -105,7 +105,7 @@ Para permitir que o GitHub Actions execute o Terraform de forma automatizada via
    ```
 
 2. **Cadastrar o Secret no GitHub:**
-   - Acesse o seu repositório no GitHub (`brasilgiovanni/observability-stack-opensource`).
+   - Acesse o repositório no GitHub (`FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-infrastructure-Observability`).
    - Vá em **Settings** → **Secrets and variables** → **Actions**.
    - Clique em **New repository secret**.
    - Nomeie o secret como **`AWS_TERRAFORM_ROLE_TO_ASSUME`**.
@@ -139,10 +139,10 @@ Para acessar a interface do Grafana através do Load Balancer:
 1. **Obter o DNS Name do ALB no AWS Console:**
    - Acesse o console da AWS e navegue até **EC2** → **Load Balancers**.
    - Selecione o ALB criado pelo projeto (`alb-observability`).
-   - Na aba **Details**, copie o campo **DNS name** (ex: `alb-observability-859421927.us-east-2.elb.amazonaws.com`).
+   - Na aba **Details**, copie o campo **DNS name** (ex: `alb-observability-859421927.us-east-1.elb.amazonaws.com`).
 
 2. **Acessar via HTTP no Navegador:**
    - Abra o seu navegador e cole o DNS copiado utilizando estritamente o protocolo **`http://`** (evite que o navegador force o `https://`, pois o listener atual opera na porta 80 em HTTP puro):
      ```text
-     http://alb-observability-859421927.us-east-2.elb.amazonaws.com
+     http://alb-observability-859421927.us-east-1.elb.amazonaws.com
      ```

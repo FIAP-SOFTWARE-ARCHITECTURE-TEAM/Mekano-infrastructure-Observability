@@ -6,7 +6,7 @@ Guia completo, passo a passo, para provisionar do zero a stack de observabilidad
 
 ## Contexto e pré-requisitos
 
-- **Região AWS:** `us-east-2`
+- **Região AWS:** `us-east-1`
 - **Workflows do GitHub Actions são manuais** (`workflow_dispatch`): fazer merge em `main` não dispara nada por design.
 - **Conta AWS:** o usuário administrador `giovanni-admin`, o Identity Provider OIDC do GitHub e o role IAM usado pelo `AWS_ROLE_TO_ASSUME` podem já existir (preservados de execuções anteriores) ou serem criados durante o provisionamento.
 
@@ -14,8 +14,8 @@ Guia completo, passo a passo, para provisionar do zero a stack de observabilidad
 
 | Secret | Situação |
 | --- | --- |
-| `AWS_ROLE_TO_ASSUME` | Role OIDC de deploy para ECR/ECS. Se a conta já foi usada antes, já existe; caso contrário, é criado pelo Terraform (passo 5). |
-| `AWS_TERRAFORM_ROLE_TO_ASSUME` | **Pendente** — criar no passo 6 com o output do apply da infraestrutura principal. |
+| `AWS_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/github-actions-mekano-observability-deploy-role` |
+| `AWS_TERRAFORM_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/MekanoObservabilityTerraformRole` |
 
 ---
 
@@ -85,7 +85,7 @@ O terminal solicitará quatro informações em sequência:
 
 - `AWS Access Key ID [None]:` — cole o Access key ID copiado da AWS e pressione Enter.
 - `AWS Secret Access Key [None]:` — cole a Secret access key e pressione Enter.
-- `Default region name [None]:` — digite `us-east-2` e pressione Enter.
+- `Default region name [None]:` — digite `us-east-1` e pressione Enter.
 - `Default output format [None]:` — apenas pressione Enter (o padrão é aceitável).
 
 ### 3.3 Confirmar a autenticação
@@ -100,17 +100,18 @@ aws sts get-caller-identity
 
 ## Passo 4: Bootstrap do backend remoto (S3 + DynamoDB + role de CI)
 
-O Terraform não cria o bucket que guarda o próprio state — por isso o mini projeto em `terraform/bootstrap/` roda uma vez, com state local. Ele cria o bucket S3 de state, a tabela DynamoDB de lock **e o role OIDC `GitHubActionsTerraformRole`** usado pelo `terraform.yml`. O role vive no bootstrap de propósito: o destroy da infraestrutura principal nunca apaga a própria role que o GitHub Actions usa para autenticar.
+O Terraform não cria o bucket que guarda o próprio state — por isso o mini projeto em `terraform/bootstrap/` roda uma vez, com state local. Ele cria o bucket S3 de state, a tabela DynamoDB de lock **e o role OIDC `MekanoObservabilityTerraformRole`** usado pelo `terraform.yml`. O role vive no bootstrap de propósito: o destroy da infraestrutura principal nunca apaga a própria role que o GitHub Actions usa para autenticar.
 
 ```powershell
 cd terraform\bootstrap
 Copy-Item terraform.tfvars.example terraform.tfvars
 ```
 
-Edite o arquivo `terraform.tfvars` e troque o placeholder por um nome de bucket (nomes de bucket S3 são únicos globalmente):
+O arquivo `terraform.tfvars.example` já contém os nomes definidos para este projeto:
 
 ```hcl
-state_bucket_name = "observability-stack-tfstate-giovanni"
+state_bucket_name = "mekano-observability-tfstate"
+lock_table_name   = "mekano-observability-tflock"
 ```
 
 Inicialize e aplique o Terraform do bootstrap:
@@ -127,7 +128,7 @@ Após a conclusão, exporte a configuração do backend remoto e o ARN do role d
 ```powershell
 terraform output backend_config
 terraform output terraform_role_arn
-# => arn:aws:iam::<conta>:role/GitHubActionsTerraformRole
+# => arn:aws:iam::563691830014:role/MekanoObservabilityTerraformRole
 ```
 
 Copie a saída do `backend_config` e substitua **todo o conteúdo** do arquivo `terraform/backend.hcl` (na raiz do Terraform) com esses dados. Anote também o ARN do role — ele será usado no passo 6. Nenhum passo manual na AWS Console — o Terraform cria bucket, tabela e role.
@@ -171,10 +172,10 @@ Para permitir que o GitHub Actions execute o Terraform de forma automatizada via
 
 ```powershell
 terraform output terraform_role_arn
-# => arn:aws:iam::<conta>:role/GitHubActionsTerraformRole
+# => arn:aws:iam::563691830014:role/MekanoObservabilityTerraformRole
 ```
 
-Cadastre o secret no repositório (`brasilgiovanni/observability-stack-opensource`):
+Cadastre o secret no repositório (`FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-infrastructure-Observability`):
 
 1. Acesse **Settings** → **Secrets and variables** → **Actions**.
 2. Clique em **New repository secret**.
@@ -197,30 +198,30 @@ Com o secret do passo 6 cadastrado, o workflow **Terraform - Observability** (`t
 2. Informe o campo `action` com o valor desejado: `plan`, `apply` ou `destroy`.
 3. Para `destroy`, informe também `confirm=destroy`.
 
-> **Atenção:** a trust policy do role de Terraform só aceita a claim `repo:brasilgiovanni@61767099/observability-stack-opensource@1380532969:ref:refs/heads/main` — sempre selecione a branch `main` ao disparar o workflow. O GitHub inclui os IDs de owner/repo na claim como proteção anti-replay; veja como descobrir o valor correto em qualquer repositório logo abaixo do troubleshooting.
+> **Atenção:** a trust policy do role de Terraform só aceita a claim `repo:FIAP-SOFTWARE-ARCHITECTURE-TEAM@285525764/Mekano-infrastructure-Observability@1432497218:ref:refs/heads/main` — sempre selecione a branch `main` ao disparar o workflow. O GitHub inclui os IDs de owner/repo na claim como proteção anti-replay; veja como descobrir o valor correto em qualquer repositório logo abaixo do troubleshooting.
 >
-> **Nota:** o role `GitHubActionsTerraformRole` vive no `terraform/bootstrap/` (state local) — por isso o `destroy` via Actions não o apaga e os runs seguintes continuam autenticando normalmente.
+> **Nota:** o role `MekanoObservabilityTerraformRole` vive no `terraform/bootstrap/` (state local) — por isso o `destroy` via Actions não o apaga e os runs seguintes continuam autenticando normalmente.
 
 ### Troubleshooting: `Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity`
 
 Se o workflow falhar no passo de credenciais com esse erro, a AWS recebeu o token OIDC mas a trust policy do role o rejeitou (ou o role não existe). O workflow imprime diagnósticos automáticos nos passos **Debug OIDC claims** e **Diagnóstico: trust policy esperada x secret** — confira o log do run e siga a checklist:
 
-1. **Branch correta:** o run precisa ser disparado de `main`. No log, o passo *Debug OIDC claims* deve mostrar `"sub": "repo:brasilgiovanni@61767099/observability-stack-opensource@1380532969:ref:refs/heads/main"` e `"aud": "sts.amazonaws.com"`. Qualquer divergência (outra branch, fork, outro repo) rejeita o token.
-2. **Secret correto:** no passo *Diagnóstico*, o **account id extraído do ARN** do secret deve ser a conta do projeto (`563691830014`) e o **role name** deve ser `GitHubActionsTerraformRole`. O valor do secret deve ser igual ao output do bootstrap:
+1. **Branch correta:** o run precisa ser disparado de `main`. No log, o passo *Debug OIDC claims* deve mostrar `"sub": "repo:FIAP-SOFTWARE-ARCHITECTURE-TEAM@285525764/Mekano-infrastructure-Observability@1432497218:ref:refs/heads/main"` e `"aud": "sts.amazonaws.com"`. Qualquer divergência (outra branch, fork, outro repo) rejeita o token.
+2. **Secret correto:** no passo *Diagnóstico*, o **account id extraído do ARN** do secret deve ser a conta do projeto (`563691830014`) e o **role name** deve ser `MekanoObservabilityTerraformRole`. O valor do secret deve ser igual ao output do bootstrap:
    ```powershell
    cd terraform\bootstrap
    terraform output terraform_role_arn
    ```
 3. **Role existe:** no seu terminal (AWS CLI configurado):
    ```powershell
-   aws iam get-role --role-name GitHubActionsTerraformRole
+   aws iam get-role --role-name MekanoObservabilityTerraformRole
    ```
    Se retornar `NoSuchEntity`, o role não foi criado/foi apagado — rode um `terraform apply` em `terraform/bootstrap` para recriá-lo.
 4. **Sem drift:** após o auth funcionar, o passo *Trust policy real do role no AWS (drift check)* imprime a policy vigente na AWS — compare com a de `terraform/bootstrap/iam.tf`.
 
 ### Como descobrir a claim `sub` correta (este repositório ou qualquer outro)
 
-O GitHub emite a claim `sub` no formato `repo:<owner_id>@<owner>/<repo_id>@<repo>:ref:<ref>` — os IDs existem como proteção contra replay de tokens e tornaram o formato antigo (`repo:owner/repo:ref:...`) obsoleto. Em uma nova implementação (outro repositório, outra conta), use um destes dois métodos certeiros:
+O GitHub emite a claim `sub` no formato `repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:<ref>` — os IDs existem como proteção contra replay de tokens e tornaram o formato antigo (`repo:owner/repo:ref:...`) obsoleto. Em uma nova implementação (outro repositório, outra conta), use um destes dois métodos certeiros:
 
 **1. Ground truth — o log do próprio GitHub Actions (recomendado).**
 Qualquer workflow com `permissions: id-token: write` pode decodificar exatamente o token que a AWS vai receber. O `terraform.yml` já faz isso no passo **Debug OIDC claims**: dispare um `action=plan` (não precisa de infra alguma — o passo só conversa com o GitHub, não com a AWS) e copie o `sub` exibido no log. Esse valor, colado na trust policy, é por definição o correto.
@@ -230,18 +231,18 @@ Com o GitHub CLI autenticado (`gh`):
 
 ```powershell
 # ID do owner (para conta pessoal, o "org id" da claim é o id do usuário)
-gh api /users/brasilgiovanni --jq .id
+gh api /orgs/FIAP-SOFTWARE-ARCHITECTURE-TEAM --jq .id
 # ID do repositório
-gh api /repos/brasilgiovanni/observability-stack-opensource --jq .id
+gh api /repos/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-infrastructure-Observability --jq .id
 ```
 
 Sem `gh`, o mesmo resultado vem de `GET https://api.github.com/users/{owner}` e `GET https://api.github.com/repos/{owner}/{repo}` (campo `id` — o endpoint do repo exige autenticação se o repositório for privado). Monte a claim:
 
 ```text
-repo:<owner_id>@<owner>/<repo_id>@<repo>:ref:refs/heads/main
+repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main
 ```
 
-> **Nota (roles fora do Terraform):** o role de deploy do CD (`AWS_ROLE_TO_ASSUME`) **não** é gerenciado pelo Terraform deste projeto — ele foi corrigido manualmente na console com o mesmo formato de claim. Em futuros repositórios, o role de CD precisará do mesmo tratamento: descubra a `sub` real pelo método 1 e atualize a trust policy dele na console (ou IaC).
+> **Nota (roles fora do Terraform):** o role de deploy do CD (`AWS_ROLE_TO_ASSUME`) é gerenciado separadamente do bootstrap do Terraform, com trust restrita à mesma claim `sub` do repositório.
 
 ## Passo 9: Ajuste preventivo do Prometheus (variáveis vazias)
 
@@ -257,11 +258,11 @@ Após o CD concluir, acesse a interface do Grafana pelo Load Balancer:
 
 1. No console da AWS, navegue até **EC2** → **Load Balancers**.
 2. Selecione o ALB criado pelo projeto (`alb-observability`).
-3. Na aba **Details**, copie o campo **DNS name** (ex.: `alb-observability-859421927.us-east-2.elb.amazonaws.com`).
+3. Na aba **Details**, copie o campo **DNS name** (ex.: `alb-observability-859421927.us-east-1.elb.amazonaws.com`).
 4. No navegador, acesse usando estritamente o protocolo **`http://`** (o listener atual opera na porta 80 em HTTP puro; evite que o navegador force o `https://`):
 
 ```text
-http://alb-observability-859421927.us-east-2.elb.amazonaws.com
+http://alb-observability-859421927.us-east-1.elb.amazonaws.com
 ```
 
 ---
@@ -277,7 +278,7 @@ Após o apply, observe na console da AWS:
 - **ECS** — cluster + 4 serviços;
 - **EC2 → Load Balancers** — ALB;
 - **IAM → Identity providers** — OIDC do GitHub;
-- **IAM → Roles** — `GitHubActionsTerraformRole` (criado pelo bootstrap).
+- **IAM → Roles** — `MekanoObservabilityTerraformRole` (criado pelo bootstrap) e `github-actions-mekano-observability-deploy-role` (deploy).
 
 ## Desprovisionamento (parar os custos recorrentes)
 
@@ -289,9 +290,9 @@ Para interromper os gastos com a stack (ALB, NAT Gateway, ECS etc.) não é prec
    - **confirm**: digite exatamente **`destroy`** (sem esse texto, a etapa "Guard" aborta o run antes de tocar em qualquer recurso).
 3. Clique em **Run workflow**. O job executa `terraform destroy -auto-approve` — a confirmação é o texto digitado no formulário, não um prompt interativo no terminal.
 
-**O que o destroy remove** (todos os principais custos): ALB e target groups, cluster e serviços ECS, repositórios ECR (com `force_delete = true` em `terraform/ecr.tf`, imagens já enviadas não travam a remoção), NAT Gateway e Elastic IP, VPC/subnets/security groups e a execution role das tasks ECS. O role `GitHubActionsTerraformRole` **não** é removido — ele vive no bootstrap.
+**O que o destroy remove** (todos os principais custos): ALB e target groups, cluster e serviços ECS, repositórios ECR (com `force_delete = true` em `terraform/ecr.tf`, imagens já enviadas não travam a remoção), NAT Gateway e Elastic IP, VPC/subnets/security groups e a execution role das tasks ECS. O role `MekanoObservabilityTerraformRole` **não** é removido — ele vive no bootstrap.
 
-**O que não é removido (sobra do bootstrap):** o bucket S3 de state, a tabela DynamoDB de lock e o role `GitHubActionsTerraformRole` foram criados pelo projeto separado em `terraform/bootstrap/` e **não** entram no destroy principal. O role precisa sobreviver para que o próprio `terraform.yml` consiga autenticar em runs futuros. Bucket e tabela custam centavos por mês; para zerar tudo:
+**O que não é removido (sobra do bootstrap):** o bucket S3 de state, a tabela DynamoDB de lock e o role `MekanoObservabilityTerraformRole` foram criados pelo projeto separado em `terraform/bootstrap/` e **não** entram no destroy principal. O role precisa sobreviver para que o próprio `terraform.yml` consiga autenticar em runs futuros. Bucket e tabela custam centavos por mês; para zerar tudo:
 
 ```powershell
 cd terraform\bootstrap

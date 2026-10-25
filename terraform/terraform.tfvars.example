@@ -1,5 +1,5 @@
 # Copie para terraform.tfvars e ajuste conforme necessário.
-aws_region  = "us-east-2"
+aws_region  = "us-east-1"
 environment = "prod"
 
 # As variáveis OIDC/role (github_oidc_subject, terraform_role_name,

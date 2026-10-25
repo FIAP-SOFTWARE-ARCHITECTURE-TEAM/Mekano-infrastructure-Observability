@@ -26,9 +26,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AWS_REGION: us-east-2
+  AWS_REGION: us-east-1
   TF_IN_AUTOMATION: "true"
-  # Conta AWS onde o role GitHubActionsTerraformRole e o provider OIDC existem.
+  # Conta AWS onde o role MekanoObservabilityTerraformRole e o provider OIDC existem.
   # Usado apenas pelos passos de diagnóstico para comparação.
   EXPECTED_ACCOUNT_ID: "563691830014"
 
@@ -57,7 +57,7 @@ jobs:
           ROLE_ARN: ${{ secrets.AWS_TERRAFORM_ROLE_TO_ASSUME }}
         run: |
           echo "=== O que a trust policy do role exige (StringEquals) ==="
-          echo "sub: repo:brasilgiovanni@61767099/observability-stack-opensource@1380532969:ref:refs/heads/main"
+          echo "sub: repo:FIAP-SOFTWARE-ARCHITECTURE-TEAM@285525764/Mekano-infrastructure-Observability@1432497218:ref:refs/heads/main"
           echo "aud: sts.amazonaws.com"
           echo ""
           echo "=== Contexto deste run ==="
@@ -71,7 +71,7 @@ jobs:
             echo "definido: sim | tamanho: ${#ROLE_ARN} caracteres"
             echo "account id extraído do ARN: $(echo "$ROLE_ARN" | cut -d: -f5)"
             echo "role name extraído do ARN: $(echo "$ROLE_ARN" | cut -d/ -f2-)"
-            echo "ARN esperado para a conta atual: arn:aws:iam::${EXPECTED_ACCOUNT_ID}:role/GitHubActionsTerraformRole"
+            echo "ARN esperado para a conta atual: arn:aws:iam::${EXPECTED_ACCOUNT_ID}:role/MekanoObservabilityTerraformRole"
           fi
 
       - name: Guard (destroy precisa de confirmação)
@@ -88,7 +88,7 @@ jobs:
 
       - name: Trust policy real do role no AWS (drift check)
         run: |
-          aws iam get-role --role-name GitHubActionsTerraformRole \
+          aws iam get-role --role-name MekanoObservabilityTerraformRole \
             --query 'Role.{Arn:Arn,AssumeRolePolicyDocument:AssumeRolePolicyDocument}' \
             --output json
 

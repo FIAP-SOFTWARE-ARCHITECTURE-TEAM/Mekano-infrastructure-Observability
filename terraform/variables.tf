@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Região AWS de provisionamento."
   type        = string
-  default     = "us-east-2"
+  default     = "us-east-1"
 }
 
 variable "environment" {
@@ -19,7 +19,7 @@ variable "vpc_cidr" {
 variable "availability_zones" {
   description = "AZs utilizadas pelas subnets."
   type        = list(string)
-  default     = ["us-east-2a", "us-east-2b"]
+  default     = ["us-east-1a", "us-east-1b"]
 }
 
 variable "public_subnet_cidrs" {

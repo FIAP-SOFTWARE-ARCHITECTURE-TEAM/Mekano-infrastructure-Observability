@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Região AWS onde o backend remoto será criado."
   type        = string
-  default     = "us-east-2"
+  default     = "us-east-1"
 }
 
 variable "state_bucket_name" {
@@ -12,19 +12,19 @@ variable "state_bucket_name" {
 variable "lock_table_name" {
   description = "Nome da tabela DynamoDB usada para lock do state."
   type        = string
-  default     = "observability-stack-tflock"
+  default     = "mekano-observability-tflock"
 }
 
 variable "github_oidc_subject" {
-  description = "Claim 'sub' aceita pela trust policy do role de Terraform. O GitHub emite o formato repo:<owner_id>@<owner>/<repo_id>@<repo>:ref:<ref> (IDs como proteção anti-replay). Descubra o valor real no log do passo 'Debug OIDC claims' do terraform.yml ou via API do GitHub (campo 'id' de /users/{owner} ou /repos/{owner}/{repo})."
+  description = "Claim 'sub' aceita pela trust policy do role de Terraform. O GitHub emite o formato repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:<ref> (IDs como proteção anti-replay)."
   type        = string
-  default     = "repo:brasilgiovanni@61767099/observability-stack-opensource@1380532969:ref:refs/heads/main"
+  default     = "repo:FIAP-SOFTWARE-ARCHITECTURE-TEAM@285525764/Mekano-infrastructure-Observability@1432497218:ref:refs/heads/main"
 }
 
 variable "terraform_role_name" {
   description = "Nome do role IAM assumido pelo GitHub Actions via OIDC para rodar o Terraform."
   type        = string
-  default     = "GitHubActionsTerraformRole"
+  default     = "MekanoObservabilityTerraformRole"
 }
 
 variable "terraform_role_policy_arns" {

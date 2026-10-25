@@ -1,4 +1,4 @@
-# O role OIDC do GitHub Actions (GitHubActionsTerraformRole) vive no bootstrap
+# O role OIDC do GitHub Actions (MekanoObservabilityTerraformRole) vive no bootstrap
 # (terraform/bootstrap/iam.tf) de propósito: o destroy principal não pode apagar
 # a própria role que o terraform.yml usa para autenticar.
 
