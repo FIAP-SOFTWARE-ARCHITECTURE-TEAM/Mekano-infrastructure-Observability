@@ -1,0 +1,240 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": { "type": "loki", "uid": "mekano-loki" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "mekano-loki" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Eventos de integração WhatsApp (período)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "mekano-loki" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "mekano-loki" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" |= \"ERROR\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Erros de integração (período)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "mekano-loki" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "mekano-loki" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)webhook\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Webhooks recebidos (período)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "mekano-loki" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 5 },
+      "id": 4,
+      "options": {
+        "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "mekano-loki" },
+          "editorMode": "code",
+          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" | level |= `` [$__interval]))",
+          "legendFormat": "{{level}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Volume de eventos da integração por nível",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "mekano-loki" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 5 },
+      "id": 5,
+      "options": {
+        "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "mekano-loki" },
+          "editorMode": "code",
+          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" |= \"ERROR\" [$__interval]))",
+          "legendFormat": "ERROR",
+          "queryType": "range",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "mekano-loki" },
+          "editorMode": "code",
+          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" |= \"WARN\" [$__interval]))",
+          "legendFormat": "WARN",
+          "queryType": "range",
+          "refId": "B"
+        }
+      ],
+      "title": "Erros e warnings da integração (série temporal)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "mekano-loki" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 14, "w": 24, "x": 0, "y": 14 },
+      "id": 6,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "mekano-loki" },
+          "editorMode": "code",
+          "expr": "{service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Logs da integração Evolution API / WhatsApp",
+      "type": "logs"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["mekano", "whatsapp", "evolution"],
+  "templating": { "list": [] },
+  "time": { "from": "now-3h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Evolution API — Integração WhatsApp",
+  "uid": "evolution-api-whatsapp",
+  "version": 1,
+  "weekStart": ""
+}

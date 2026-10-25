@@ -62,6 +62,10 @@ Os artefatos de infraestrutura (VPC, ALB, ECS, Cloud Map, ECR) ficam em
 
 | Contexto | Arquivo | O que faz |
 | -------- | ------- | --------- |
+| Falhas no processamento de Ordens de Serviço | Logs `ERROR` da API nos últimos 5 minutos |
+| Falhas na integração Evolution API / WhatsApp | Logs `ERROR` de Evolution/WhatsApp nos últimos 10 minutos |
+| Taxa de erro HTTP 5xx acima de 5% | Taxa de `http_server_requests_seconds_count{status=~"5.."}` > 5% por 5 minutos |
+| Latência p95 das APIs acima de 2s | `histogram_quantile(0.95, …)` > 2s por 5 minutos |
 | **AWS (gateway)** | `config.gateway.alloy` | Escuta a Loki push API em `:8080` e reencaminha ao Loki via `LOKI_PUSH_URL` (descoberto pelo Cloud Map) |
 | **Local (compose)** | `config.alloy` | Descobre containers Docker (`discovery.docker`) e encaminha seus logs ao Loki |
 
@@ -96,6 +100,7 @@ Pasta: `observability/grafana/dashboards/`
 | `system_metrics` | `system_metrics.json` | Infra do servidor: CPU, memória, GC, threads, pool de conexões, SLA e uptime |
 | `OS FLOW TRAFFIC` | `os_flow_monitoring.json` | Tráfego HTTP (req/s, latência, taxas 400/500) e fluxo de ordens de serviço (criadas, transições, tempo por etapa) |
 | `LOKI` | `loki.json` | Logs estruturados por camada (OS, Orçamento, Req. Compra/NFe, WhatsApp) e métricas por level (INFO/WARN/ERROR) |
+| `Evolution API` | `evolution_api.json` | Integração WhatsApp: volume de eventos, erros/warnings por período, webhooks recebidos e logs dedicados |
 
 A especificação do conteúdo de cada painel está documentada em
 `observability/docs/estrutura_dashboard.md`.
@@ -106,9 +111,11 @@ Regras provisionadas no `alerting.yml` (grupo de avaliação de 1 min), notifica
 
 | Alerta | Condição |
 | -------- | ---------- |
-| APPLICATION-API - TAXA HTTP 400 | Taxa de erros 400 ≥ 20% na última hora |
-| APPLICATION-API - TAXA HTTP 500 | Taxa de erros 500 ≥ 5% na última hora |
-| APPLICATION-API - SYSTEM DOWN | Métrica `up` igual a zero (API fora do ar) |
+| Mekano API fora do ar (healthcheck) | `up{job="mekano-api"} < 1` por 2 minutos |
+| Falhas no processamento de Ordens de Serviço | Logs `ERROR` da API nos últimos 5 minutos |
+| Falhas na integração Evolution API / WhatsApp | Logs `ERROR` de Evolution/WhatsApp nos últimos 10 minutos |
+| Taxa de erro HTTP 5xx acima de 5% | Taxa de `http_server_requests_seconds_count{status=~"5.."}` > 5% por 5 minutos |
+| Latência p95 das APIs acima de 2s | `histogram_quantile(0.95, …)` > 2s por 5 minutos |
 
 Destinatário configurado em `contact-points.yml` (*Dev - Sistema de Alertas*). O envio de email usa as variáveis `GF_SMTP_*` definidas no `docker-compose.yml`.
 
@@ -208,6 +215,10 @@ Variáveis relevantes em `terraform/terraform.tfvars`:
 
 | Variável | Default | Descrição |
 | -------- | ------- | --------- |
+| Falhas no processamento de Ordens de Serviço | Logs `ERROR` da API nos últimos 5 minutos |
+| Falhas na integração Evolution API / WhatsApp | Logs `ERROR` de Evolution/WhatsApp nos últimos 10 minutos |
+| Taxa de erro HTTP 5xx acima de 5% | Taxa de `http_server_requests_seconds_count{status=~"5.."}` > 5% por 5 minutos |
+| Latência p95 das APIs acima de 2s | `histogram_quantile(0.95, …)` > 2s por 5 minutos |
 | `api_metrics_url` | `""` | Endpoint de `/q/metrics` da MEKANO-API no ECS. Vazio = sem scrape. |
 | `alloy_ingest_token` | `""` (gera aleatório) | Token do header de ingestão. |
 | `ephemeral_storage_gib` | `21` | Disco efêmero (21–200 GiB) por task. |

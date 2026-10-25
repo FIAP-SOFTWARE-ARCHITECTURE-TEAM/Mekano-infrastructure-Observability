@@ -1,8 +1,10 @@
-services:
+﻿services:
 
   prometheus:
     image: prom/prometheus:v3.13.3
     container_name: observability-prometheus
+    command:
+      - "--web.enable-remote-write-receiver"   # recebe metricas do cluster EKS via Alloy remote_write
     ports:
       - "9090:9090"
     extra_hosts:

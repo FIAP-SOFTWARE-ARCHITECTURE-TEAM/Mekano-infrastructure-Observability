@@ -1,0 +1,297 @@
+apiVersion: 1
+
+# ============================================================
+# Regras de alerta provisionadas (Grafana Unified Alerting).
+#
+# Requisitos do Tech Challenge cobertos:
+#   - Alertas para falhas no processamento de ordens de serviço
+#   - Healthchecks e uptime (Mekano API fora do ar)
+#   - Erros e falhas nas integrações (Evolution API / WhatsApp)
+#   - Degradação de latência e taxa de erro 5xx
+#
+# Contact point: "Dev - Sistema de Alertas (email)" (contact-points.yml).
+# Datasources por UID fixo (datasource.yml): mekano-prometheus / mekano-loki.
+# ============================================================
+
+groups:
+  - orgId: 1
+    name: mekano-alerts
+    folder: MEKANO API
+    interval: 1m
+    rules:
+
+      # ------------------------------------------------------
+      # 1. Uptime / Healthcheck — Mekano API fora do ar
+      # ------------------------------------------------------
+      - uid: mekano-api-down
+        title: Mekano API fora do ar (healthcheck)
+        condition: C
+        for: 2m
+        annotations:
+          summary: >-
+            O Prometheus não consegue coletar /q/metrics da Mekano API
+            há mais de 2 minutos — API possivelmente fora do ar.
+        labels:
+          severity: critical
+          area: disponibilidade
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: mekano-prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: mekano-prometheus
+              editorMode: code
+              expr: up{job="mekano-api"}
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [1]
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    params: []
+                    type: gt
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+
+      # ------------------------------------------------------
+      # 2. Falhas no processamento de Ordens de Serviço
+      #    (logs de ERROR emitidos pela aplicação)
+      # ------------------------------------------------------
+      - uid: os-processing-failures
+        title: Falhas no processamento de Ordens de Serviço
+        condition: C
+        for: 0m
+        annotations:
+          summary: >-
+            A Mekano API emitiu logs de ERROR nos últimos 5 minutos —
+            possível falha no processamento de ordens de serviço.
+        labels:
+          severity: critical
+          area: ordens-de-servico
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: mekano-loki
+            model:
+              datasource:
+                type: loki
+                uid: mekano-loki
+              editorMode: code
+              expr: sum(count_over_time({service_name=~"mekano.*"} |= "ERROR" [5m]))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              queryType: instant
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    params: []
+                    type: gt
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+
+      # ------------------------------------------------------
+      # 3. Erros e falhas nas integrações (Evolution API / WhatsApp)
+      # ------------------------------------------------------
+      - uid: evolution-integration-failures
+        title: Falhas na integração Evolution API / WhatsApp
+        condition: C
+        for: 0m
+        annotations:
+          summary: >-
+            Logs de ERROR relacionados à Evolution API / WhatsApp nos
+            últimos 10 minutos — falha no processamento de mensagens.
+        labels:
+          severity: warning
+          area: integracoes
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: mekano-loki
+            model:
+              datasource:
+                type: loki
+                uid: mekano-loki
+              editorMode: code
+              expr: sum(count_over_time({service_name=~"mekano.*"} |~ "(?i)(evolution|whatsapp)" |= "ERROR" [10m]))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              queryType: instant
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    params: []
+                    type: gt
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+
+      # ------------------------------------------------------
+      # 4. Taxa de erro 5xx acima de 5%
+      # ------------------------------------------------------
+      - uid: http-5xx-error-rate
+        title: Taxa de erro HTTP 5xx acima de 5%
+        condition: C
+        for: 5m
+        annotations:
+          summary: >-
+            Mais de 5% das requisições HTTP da Mekano API retornaram 5xx
+            nos últimos 5 minutos.
+        labels:
+          severity: critical
+          area: disponibilidade
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: mekano-prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: mekano-prometheus
+              editorMode: code
+              expr: |-
+                sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+                /
+                sum(rate(http_server_requests_seconds_count[5m]))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [0.05]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    params: []
+                    type: gt
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+
+      # ------------------------------------------------------
+      # 5. Latência das APIs degradada (p95 acima de 2s)
+      # ------------------------------------------------------
+      - uid: api-latency-p95
+        title: Latência p95 das APIs acima de 2s
+        condition: C
+        for: 5m
+        annotations:
+          summary: >-
+            O p95 do tempo de resposta das APIs da Mekano passou de 2s —
+            possível gargalo de performance.
+        labels:
+          severity: warning
+          area: performance
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: mekano-prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: mekano-prometheus
+              editorMode: code
+              expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [2]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    params: []
+                    type: gt
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
