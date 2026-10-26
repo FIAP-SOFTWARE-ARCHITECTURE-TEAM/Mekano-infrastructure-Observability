@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "Ação do Terraform"
+        description: "AÃ§Ã£o do Terraform"
         required: true
         default: plan
         type: choice
@@ -29,8 +29,10 @@ env:
   AWS_REGION: us-east-1
   TF_IN_AUTOMATION: "true"
   # Conta AWS onde o role MekanoObservabilityTerraformRole e o provider OIDC existem.
-  # Usado apenas pelos passos de diagnóstico para comparação.
+  # Usado apenas pelos passos de diagnÃ³stico para comparaÃ§Ã£o.
   EXPECTED_ACCOUNT_ID: "563691830014"
+  # Metricas da Mekano-API (EKS ALB) — coletadas pelo Prometheus central
+  TF_VAR_api_metrics_url: ${{ vars.API_METRICS_URL || '' }}
 
 jobs:
   terraform:
@@ -52,7 +54,7 @@ jobs:
           while [ $(( ${#PAYLOAD} % 4 )) -ne 0 ]; do PAYLOAD="${PAYLOAD}="; done
           echo "$PAYLOAD" | base64 -d | jq '{sub, aud, repository, ref, job_workflow_ref}'
 
-      - name: "Diagnóstico: trust policy esperada x secret"
+      - name: "DiagnÃ³stico: trust policy esperada x secret"
         env:
           ROLE_ARN: ${{ secrets.AWS_TERRAFORM_ROLE_TO_ASSUME }}
         run: |
@@ -69,15 +71,15 @@ jobs:
             echo "SECRET NAO DEFINIDO (vazio). Cadastre-o conforme o passo 6 do tutorial."
           else
             echo "definido: sim | tamanho: ${#ROLE_ARN} caracteres"
-            echo "account id extraído do ARN: $(echo "$ROLE_ARN" | cut -d: -f5)"
-            echo "role name extraído do ARN: $(echo "$ROLE_ARN" | cut -d/ -f2-)"
+            echo "account id extraÃ­do do ARN: $(echo "$ROLE_ARN" | cut -d: -f5)"
+            echo "role name extraÃ­do do ARN: $(echo "$ROLE_ARN" | cut -d/ -f2-)"
             echo "ARN esperado para a conta atual: arn:aws:iam::${EXPECTED_ACCOUNT_ID}:role/MekanoObservabilityTerraformRole"
           fi
 
-      - name: Guard (destroy precisa de confirmação)
+      - name: Guard (destroy precisa de confirmaÃ§Ã£o)
         if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.confirm != 'destroy' }}
         run: |
-          echo "Confirmação inválida para destroy. Informe confirm=destroy."
+          echo "ConfirmaÃ§Ã£o invÃ¡lida para destroy. Informe confirm=destroy."
           exit 1
 
       - name: Configure AWS credentials (OIDC)
