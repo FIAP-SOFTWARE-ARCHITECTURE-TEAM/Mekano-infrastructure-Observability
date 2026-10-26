@@ -19,6 +19,7 @@ resource "aws_ecs_task_definition" "prometheus" {
   container_definitions = jsonencode([
     {
       name      = "prometheus"
+      command   = ["--config.file=/etc/prometheus/prometheus.yml"]
       image     = "${aws_ecr_repository.this["mekano-observability/prometheus"].repository_url}:${var.prometheus_image_tag}"
       essential = true
 
