@@ -16,10 +16,33 @@ datasources:
     isDefault: true
     editable: false
 
+  # Alias legado: os dashboards system_metrics e os_flow_monitoring foram
+  # exportados com o UID antigo PBFA97CFB590B2093. Mantemos o datasource
+  # canonico acima para alertas e para o dashboard evolution_api.
+  - name: PBFA97CFB590B2093
+    type: prometheus
+    access: proxy
+    uid: PBFA97CFB590B2093
+    url: ${PROMETHEUS_URL}
+    isDefault: false
+    editable: false
+
   - name: Loki
     type: loki
     access: proxy
     uid: mekano-loki
+    url: ${LOKI_URL}
+    isDefault: false
+    editable: false
+    jsonData:
+      maxLines: 500
+
+  # Alias legado: o dashboard loki foi exportado com o UID antigo
+  # P8E80F9AEF21F6940.
+  - name: P8E80F9AEF21F6940
+    type: loki
+    access: proxy
+    uid: P8E80F9AEF21F6940
     url: ${LOKI_URL}
     isDefault: false
     editable: false
