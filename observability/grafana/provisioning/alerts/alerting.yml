@@ -26,6 +26,8 @@ groups:
       - uid: mekano-api-down
         title: Mekano API fora do ar (healthcheck)
         condition: C
+        noDataState: OK
+        execErrState: OK
         for: 2m
         annotations:
           summary: >-
@@ -81,6 +83,8 @@ groups:
       - uid: os-processing-failures
         title: Falhas no processamento de Ordens de Serviço
         condition: C
+        noDataState: OK
+        execErrState: OK
         for: 0m
         annotations:
           summary: >-
@@ -136,6 +140,8 @@ groups:
       - uid: evolution-integration-failures
         title: Falhas na integração Evolution API / WhatsApp
         condition: C
+        noDataState: OK
+        execErrState: OK
         for: 0m
         annotations:
           summary: >-
@@ -191,6 +197,8 @@ groups:
       - uid: http-5xx-error-rate
         title: Taxa de erro HTTP 5xx acima de 5%
         condition: C
+        noDataState: OK
+        execErrState: OK
         for: 5m
         annotations:
           summary: >-
@@ -211,9 +219,11 @@ groups:
                 uid: mekano-prometheus
               editorMode: code
               expr: |-
-                sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+                (
+                  sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) or vector(0)
+                )
                 /
-                sum(rate(http_server_requests_seconds_count[5m]))
+                clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.000001)
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -248,6 +258,8 @@ groups:
       - uid: api-latency-p95
         title: Latência p95 das APIs acima de 2s
         condition: C
+        noDataState: OK
+        execErrState: OK
         for: 5m
         annotations:
           summary: >-

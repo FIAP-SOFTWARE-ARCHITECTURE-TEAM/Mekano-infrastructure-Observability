@@ -13,3 +13,4 @@ COPY provisioning/dashboards.yml /etc/grafana/provisioning/dashboards/dashboards
 COPY provisioning/datasource.yml /etc/grafana/provisioning/datasources/datasource.yml
 COPY provisioning/alerts/alerting.yml /etc/grafana/provisioning/alerting/alerting.yml
 COPY provisioning/alerts/contact-points.yml /etc/grafana/provisioning/alerting/contact-points.yml
+COPY provisioning/alerts/policies.yml /etc/grafana/provisioning/alerting/policies.yml

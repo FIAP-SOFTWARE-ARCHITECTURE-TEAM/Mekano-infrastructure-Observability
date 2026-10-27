@@ -73,7 +73,8 @@ jobs:
             /etc/grafana/provisioning/dashboards/dashboards.yml \
             /etc/grafana/provisioning/datasources/datasource.yml \
             /etc/grafana/provisioning/alerting/alerting.yml \
-            /etc/grafana/provisioning/alerting/contact-points.yml; do
+            /etc/grafana/provisioning/alerting/contact-points.yml \
+            /etc/grafana/provisioning/alerting/policies.yml; do
             docker run --rm --entrypoint ls "$IMG" "$f" > /dev/null
           done
           echo "Dashboards e provisioning presentes na imagem."

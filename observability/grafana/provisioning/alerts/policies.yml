@@ -1,0 +1,14 @@
+apiVersion: 1
+
+# Politica de notificacao provisionada.
+# Sem este arquivo o Grafana usa a politica default com receiver "empty",
+# fazendo os alertas serem avaliados mas nenhum e-mail ser enviado.
+policies:
+  - orgId: 1
+    receiver: Dev - Sistema de Alertas (email)
+    group_by:
+      - grafana_folder
+      - alertname
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h

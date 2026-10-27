@@ -16,6 +16,16 @@ environment = "prod"
 # Se vazio, o Terraform gera um token aleatório (veja `terraform output -raw alloy_ingest_token`).
 # alloy_ingest_token = "sUmTokenSeguro123"
 
+# --- SMTP do Grafana (alertas por e-mail) ------------------------------------
+# Use uma "app password" do Gmail; nunca commite a senha real.
+# grafana_smtp_user e grafana_smtp_from_address normalmente são o mesmo e-mail.
+# grafana_smtp_enabled      = true
+# grafana_smtp_host         = "smtp.gmail.com:587"
+# grafana_smtp_user         = "alertas@exemplo.com"
+# grafana_smtp_password     = "app-password"
+# grafana_smtp_from_address = "alertas@exemplo.com"
+# grafana_smtp_from_name    = "Alertas do Grafana"
+
 # --- Capacidade (valores padrão) ----------------------------------------------
 # ephemeral_storage_gib = 21
 # prometheus_cpu        = 512

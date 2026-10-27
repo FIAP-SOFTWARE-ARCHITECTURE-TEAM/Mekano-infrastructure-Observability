@@ -35,7 +35,13 @@ resource "aws_ecs_task_definition" "grafana" {
         { name = "GF_SERVER_HTTP_PORT", value = "3000" },
         { name = "GF_PATHS_PROVISIONING", value = "/etc/grafana/provisioning" },
         { name = "PROMETHEUS_URL", value = "http://prometheus.${var.service_discovery_namespace}:9090" },
-        { name = "LOKI_URL", value = "http://loki.${var.service_discovery_namespace}:3100" }
+        { name = "LOKI_URL", value = "http://loki.${var.service_discovery_namespace}:3100" },
+        { name = "GF_SMTP_ENABLED", value = tostring(var.grafana_smtp_enabled) },
+        { name = "GF_SMTP_HOST", value = var.grafana_smtp_host },
+        { name = "GF_SMTP_USER", value = var.grafana_smtp_user },
+        { name = "GF_SMTP_PASSWORD", value = var.grafana_smtp_password },
+        { name = "GF_SMTP_FROM_ADDRESS", value = var.grafana_smtp_from_address },
+        { name = "GF_SMTP_FROM_NAME", value = var.grafana_smtp_from_name }
       ]
 
       logConfiguration = {

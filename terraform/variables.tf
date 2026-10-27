@@ -95,3 +95,41 @@ variable "health_check_path" {
 # As variáveis OIDC/role (github_oidc_subject, terraform_role_name,
 # terraform_role_policy_arns) vivem em bootstrap/variables.tf — o role de CI
 # pertence ao bootstrap, não à infraestrutura destruível.
+
+# --- SMTP do Grafana (notificações de alerta) --------------------------------
+variable "grafana_smtp_enabled" {
+  description = "Habilita o envio de e-mail de alertas pelo Grafana."
+  type        = bool
+  default     = true
+}
+
+variable "grafana_smtp_host" {
+  description = "Host:porta SMTP usado pelo Grafana."
+  type        = string
+  default     = "smtp.gmail.com:587"
+}
+
+variable "grafana_smtp_user" {
+  description = "Usuário SMTP usado pelo Grafana."
+  type        = string
+  default     = ""
+}
+
+variable "grafana_smtp_password" {
+  description = "Senha (app password) do usuário SMTP. Nunca commitar."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "grafana_smtp_from_address" {
+  description = "Endereço remetente dos e-mails de alerta."
+  type        = string
+  default     = ""
+}
+
+variable "grafana_smtp_from_name" {
+  description = "Nome exibido no remetente dos e-mails de alerta."
+  type        = string
+  default     = "Alertas do Grafana"
+}
