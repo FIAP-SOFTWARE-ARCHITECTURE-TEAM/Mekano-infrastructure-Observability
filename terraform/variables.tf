@@ -133,3 +133,10 @@ variable "grafana_smtp_from_name" {
   type        = string
   default     = "Alertas do Grafana"
 }
+
+variable "grafana_admin_password" {
+  description = "Senha do usuario admin do Grafana. Mantida no task definition para sobreviver a redeploys (o Grafana nao tem volume persistente)."
+  type        = string
+  sensitive   = true
+  default     = "Admin@123"
+}

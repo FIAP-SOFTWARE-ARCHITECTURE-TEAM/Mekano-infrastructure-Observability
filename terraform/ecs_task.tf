@@ -41,7 +41,8 @@ resource "aws_ecs_task_definition" "grafana" {
         { name = "GF_SMTP_USER", value = var.grafana_smtp_user },
         { name = "GF_SMTP_PASSWORD", value = var.grafana_smtp_password },
         { name = "GF_SMTP_FROM_ADDRESS", value = var.grafana_smtp_from_address },
-        { name = "GF_SMTP_FROM_NAME", value = var.grafana_smtp_from_name }
+        { name = "GF_SMTP_FROM_NAME", value = var.grafana_smtp_from_name },
+        { name = "GF_SECURITY_ADMIN_PASSWORD", value = var.grafana_admin_password }
       ]
 
       logConfiguration = {

@@ -26,6 +26,10 @@ environment = "prod"
 # grafana_smtp_from_address = "alertas@exemplo.com"
 # grafana_smtp_from_name    = "Alertas do Grafana"
 
+# --- Admin do Grafana --------------------------------------------------------
+# Mantido no task definition porque o Grafana nao tem volume persistente.
+# grafana_admin_password = "sua senha"
+
 # --- Capacidade (valores padrão) ----------------------------------------------
 # ephemeral_storage_gib = 21
 # prometheus_cpu        = 512
