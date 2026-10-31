@@ -161,7 +161,7 @@ groups:
                 type: loki
                 uid: mekano-loki
               editorMode: code
-              expr: sum(count_over_time({service_name=~"mekano.*"} |~ "(?i)(evolution|whatsapp)" |= "ERROR" [10m]))
+              expr: sum(count_over_time({service_name=~"mekano.*|evolution-api"} |~ "(?i)(evolution|whatsapp)" |= "ERROR" [10m]))
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
