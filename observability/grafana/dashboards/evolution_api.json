@@ -50,7 +50,7 @@
         {
           "datasource": { "type": "loki", "uid": "mekano-loki" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\"mekano.*|evolution-api\"} |~ \"(?i)(evolution|whatsapp)\" [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -88,7 +88,7 @@
         {
           "datasource": { "type": "loki", "uid": "mekano-loki" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" |= \"ERROR\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\"mekano.*|evolution-api\"} |~ \"(?i)(evolution|whatsapp)\" |= \"ERROR\" [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -126,7 +126,7 @@
         {
           "datasource": { "type": "loki", "uid": "mekano-loki" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)webhook\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\"mekano.*|evolution-api\"} |~ \"(?i)webhook\" [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -153,7 +153,7 @@
         {
           "datasource": { "type": "loki", "uid": "mekano-loki" },
           "editorMode": "code",
-          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" | level |= `` [$__interval]))",
+          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*|evolution-api\"} |~ \"(?i)(evolution|whatsapp)\" | level |= `` [$__interval]))",
           "legendFormat": "{{level}}",
           "queryType": "range",
           "refId": "A"
@@ -181,7 +181,7 @@
         {
           "datasource": { "type": "loki", "uid": "mekano-loki" },
           "editorMode": "code",
-          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" |= \"ERROR\" [$__interval]))",
+          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*|evolution-api\"} |~ \"(?i)(evolution|whatsapp)\" |= \"ERROR\" [$__interval]))",
           "legendFormat": "ERROR",
           "queryType": "range",
           "refId": "A"
@@ -189,7 +189,7 @@
         {
           "datasource": { "type": "loki", "uid": "mekano-loki" },
           "editorMode": "code",
-          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\" |= \"WARN\" [$__interval]))",
+          "expr": "sum by (level) (count_over_time({service_name=~\"mekano.*|evolution-api\"} |~ \"(?i)(evolution|whatsapp)\" |= \"WARN\" [$__interval]))",
           "legendFormat": "WARN",
           "queryType": "range",
           "refId": "B"
@@ -217,7 +217,7 @@
         {
           "datasource": { "type": "loki", "uid": "mekano-loki" },
           "editorMode": "code",
-          "expr": "{service_name=~\"mekano.*\"} |~ \"(?i)(evolution|whatsapp)\"",
+          "expr": "{service_name=~\"mekano.*|evolution-api\"} |~ \"(?i)(evolution|whatsapp)\"",
           "queryType": "range",
           "refId": "A"
         }
