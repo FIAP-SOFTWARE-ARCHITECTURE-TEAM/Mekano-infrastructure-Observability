@@ -48,3 +48,14 @@ datasources:
     editable: false
     jsonData:
       maxLines: 500
+
+
+  - name: CloudWatch
+    type: cloudwatch
+    access: proxy
+    uid: mekano-cloudwatch
+    isDefault: false
+    editable: false
+    jsonData:
+      authType: default
+      defaultRegion: us-east-1
