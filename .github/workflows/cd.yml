@@ -119,9 +119,87 @@ jobs:
 
       # --- UPDATE ECS SERVICES ---
       - name: Deploy services to Amazon ECS
+        shell: bash
         run: |
-          for SERVICE in ${{ env.ECS_SERVICE_GRAFANA }} ${{ env.ECS_SERVICE_PROMETHEUS }} ${{ env.ECS_SERVICE_LOKI }} ${{ env.ECS_SERVICE_ALLOY }}; do
+          set -euo pipefail
+
+          SERVICES=(
+            "${{ env.ECS_SERVICE_GRAFANA }}"
+            "${{ env.ECS_SERVICE_PROMETHEUS }}"
+            "${{ env.ECS_SERVICE_LOKI }}"
+            "${{ env.ECS_SERVICE_ALLOY }}"
+          )
+
+          for SERVICE in "${SERVICES[@]}"; do
             echo "::group::Atualizando ${SERVICE}"
-            aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service "$SERVICE" --force-new-deployment
+
+            aws ecs update-service               --cluster "${{ env.ECS_CLUSTER }}"               --service "$SERVICE"               --force-new-deployment               --query 'service.{Service:serviceName,Desired:desiredCount,Running:runningCount,Pending:pendingCount}'               --output table
+
             echo "::endgroup::"
           done
+
+          echo "Deployments solicitados."
+
+      - name: Wait for ECS services stable
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SERVICES=(
+            "${{ env.ECS_SERVICE_GRAFANA }}"
+            "${{ env.ECS_SERVICE_PROMETHEUS }}"
+            "${{ env.ECS_SERVICE_LOKI }}"
+            "${{ env.ECS_SERVICE_ALLOY }}"
+          )
+
+          if ! aws ecs wait services-stable             --cluster "${{ env.ECS_CLUSTER }}"             --services "${SERVICES[@]}"; then
+
+            echo "::error::Um ou mais servicos ECS nao estabilizaram."
+
+            aws ecs describe-services               --cluster "${{ env.ECS_CLUSTER }}"               --services "${SERVICES[@]}"               --query 'services[].{
+                Service:serviceName,
+                Desired:desiredCount,
+                Running:runningCount,
+                Pending:pendingCount,
+                Deployments:deployments[].{
+                  Status:status,
+                  Desired:desiredCount,
+                  Running:runningCount,
+                  Failed:failedTasks,
+                  Rollout:rolloutState,
+                  Reason:rolloutStateReason
+                },
+                Events:events[0:5].message
+              }'               --output json || true
+
+            exit 1
+          fi
+
+      - name: Validate ECS services
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SERVICES=(
+            "${{ env.ECS_SERVICE_GRAFANA }}"
+            "${{ env.ECS_SERVICE_PROMETHEUS }}"
+            "${{ env.ECS_SERVICE_LOKI }}"
+            "${{ env.ECS_SERVICE_ALLOY }}"
+          )
+
+          aws ecs describe-services             --cluster "${{ env.ECS_CLUSTER }}"             --services "${SERVICES[@]}"             --query 'services[].{
+              Service:serviceName,
+              Desired:desiredCount,
+              Running:runningCount,
+              Pending:pendingCount,
+              Rollout:deployments[0].rolloutState
+            }'             --output table
+
+          FAILED="$(aws ecs describe-services             --cluster "${{ env.ECS_CLUSTER }}"             --services "${SERVICES[@]}"             --query 'services[?runningCount!=desiredCount].serviceName'             --output text)"
+
+          if [ -n "$FAILED" ]; then
+            echo "::error::Servicos com runningCount diferente de desiredCount: $FAILED"
+            exit 1
+          fi
+
+          echo "Todos os servicos ECS estao estaveis."
