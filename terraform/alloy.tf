@@ -99,3 +99,14 @@ resource "random_password" "alloy_ingest_token" {
 locals {
   alloy_ingest_token = var.alloy_ingest_token != "" ? var.alloy_ingest_token : random_password.alloy_ingest_token.result
 }
+
+resource "aws_secretsmanager_secret" "alloy_ingest_token" {
+  name                    = "mekano/observability/alloy-ingest-token"
+  description             = "Token de ingestao Alloy/Loki da stack Mekano Observability"
+  recovery_window_in_days = 0
+}
+
+resource "aws_secretsmanager_secret_version" "alloy_ingest_token" {
+  secret_id     = aws_secretsmanager_secret.alloy_ingest_token.id
+  secret_string = local.alloy_ingest_token
+}
