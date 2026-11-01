@@ -31,8 +31,9 @@ env:
   # Conta AWS onde o role MekanoObservabilityTerraformRole e o provider OIDC existem.
   # Usado apenas pelos passos de diagnÃ³stico para comparaÃ§Ã£o.
   EXPECTED_ACCOUNT_ID: "563691830014"
-  # Metricas da Mekano-API (EKS ALB) — coletadas pelo Prometheus central
-  TF_VAR_api_metrics_url: ${{ vars.API_METRICS_URL || '' }}
+  # Ambiente lógico usado pelos parâmetros de service discovery no SSM.
+  DISCOVERY_ENVIRONMENT: dev
+  TF_VAR_discovery_environment: dev
 
 jobs:
   terraform:
@@ -93,6 +94,23 @@ jobs:
           aws iam get-role --role-name MekanoObservabilityTerraformRole \
             --query 'Role.{Arn:Arn,AssumeRolePolicyDocument:AssumeRolePolicyDocument}' \
             --output json
+
+      - name: Resolve API metrics URL from SSM
+        if: ${{ github.event.inputs.action == 'plan' || github.event.inputs.action == 'apply' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SSM_PARAMETER="/mekano/$DISCOVERY_ENVIRONMENT/gateway/metrics-url"
+          API_METRICS_URL="$(aws ssm get-parameter \
+            --name "$SSM_PARAMETER" \
+            --query 'Parameter.Value' \
+            --output text \
+            --region "$AWS_REGION")"
+
+          test -n "$API_METRICS_URL" && test "$API_METRICS_URL" != "None"
+          echo "TF_VAR_api_metrics_url=$API_METRICS_URL" >> "$GITHUB_ENV"
+          echo "Prometheus target resolved from SSM: $SSM_PARAMETER"
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
