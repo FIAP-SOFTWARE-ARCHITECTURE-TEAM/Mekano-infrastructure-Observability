@@ -66,3 +66,8 @@ output "alloy_ingest_token" {
   value       = local.alloy_ingest_token
   sensitive   = true
 }
+
+output "loki_push_url_ssm_parameter" {
+  description = "Parâmetro SSM usado pelos agentes do EKS para descobrir o endpoint de ingestão."
+  value       = aws_ssm_parameter.loki_push_url.name
+}
