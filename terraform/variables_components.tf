@@ -103,6 +103,13 @@ variable "ephemeral_storage_gib" {
   }
 }
 
+# --- Service discovery compartilhado ---
+variable "discovery_environment" {
+  description = "Ambiente lógico usado no namespace /mekano/<env>/... do SSM."
+  type        = string
+  default     = "dev"
+}
+
 # --- Métricas do MEKANO-API ---
 variable "api_metrics_url" {
   description = "URL completa do endpoint de métricas da API (ex.: https://api.exemplo.com/q/metrics). Vazio = nenhum alvo de scrape (dashboards em NO-DATA)."
