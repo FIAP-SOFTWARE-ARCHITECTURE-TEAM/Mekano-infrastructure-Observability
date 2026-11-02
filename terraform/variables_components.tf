@@ -46,13 +46,13 @@ variable "alloy_service_name" {
 variable "grafana_cpu" {
   description = "vCPU (unidades Fargate) da task do Grafana."
   type        = number
-  default     = 256
+  default     = 512
 }
 
 variable "grafana_memory" {
   description = "Memória (MiB) da task do Grafana."
   type        = number
-  default     = 512
+  default     = 1024
 }
 
 variable "prometheus_cpu" {

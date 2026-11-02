@@ -5,6 +5,10 @@ resource "aws_ecs_service" "grafana" {
   desired_count   = 1
   launch_type     = "FARGATE"
 
+  # Evita que o ALB considere a nova task unhealthy enquanto o Grafana
+  # ainda está inicializando banco e provisionando datasources/dashboards.
+  health_check_grace_period_seconds = 120
+
   network_configuration {
     subnets          = aws_subnet.private[*].id
     security_groups  = [aws_security_group.ecs_grafana.id]
