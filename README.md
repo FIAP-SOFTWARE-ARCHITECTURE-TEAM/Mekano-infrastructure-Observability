@@ -62,12 +62,32 @@ Os artefatos de infraestrutura (VPC, ALB, ECS, Cloud Map, ECR) ficam em
 
 | Contexto | Arquivo | O que faz |
 | -------- | ------- | --------- |
-| Falhas no processamento de Ordens de Serviço | Logs `ERROR` da API nos últimos 5 minutos |
-| Falhas na integração Evolution API / WhatsApp | Logs `ERROR` de Evolution/WhatsApp nos últimos 10 minutos |
-| Taxa de erro HTTP 5xx acima de 5% | Taxa de `http_server_requests_seconds_count{status=~"5.."}` > 5% por 5 minutos |
-| Latência p95 das APIs acima de 2s | `histogram_quantile(0.95, …)` > 2s por 5 minutos |
 | **AWS (gateway)** | `config.gateway.alloy` | Escuta a Loki push API em `:8080` e reencaminha ao Loki via `LOKI_PUSH_URL` (descoberto pelo Cloud Map) |
 | **Local (compose)** | `config.alloy` | Descobre containers Docker (`discovery.docker`) e encaminha seus logs ao Loki |
+
+### Agente de logs do cluster (EKS)
+
+O **Alloy que roda no cluster EKS** (shipper dos logs dos pods) **não é
+provisionado por este repositório**. Ele é versionado no repositório
+[Mekano-Infrastructure-K8s](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-Infrastructure-K8s),
+em `k8s/observability/alloy-logs.yaml`, e aplicado manualmente pelo workflow
+`.github/workflows/obs-agent.yml` (não pelo CD de push em `main`).
+
+Contrato entre os dois repositórios:
+
+| Item | Origem | Uso |
+| ---- | ------ | --- |
+| `LOKI_PUSH_URL` | SSM `/mekano/<env>/observability/loki-push-url` | URL do ALB (`/loki/api/v1/push`) usada pelo agente do cluster |
+| Token de ingestão | Secrets Manager `mekano/observability/alloy-ingest-token` | Header `Authorization: Bearer <token>` no push |
+| Label `service_name` | labels do pod (`app.kubernetes.io/name`) | `mekano-api` para a API e `evolution-api` para a Evolution |
+
+Fluxo: **pods do cluster → Alloy (EKS) → ALB `/loki/*` → Alloy gateway (ECS) → Loki**.
+O gateway ECS e o Terraform desta stack **não mudam** quando o agente do cluster é
+atualizado. Como o agente depende do ALB, do parâmetro SSM e do secret, a ordem é:
+**subir esta stack primeiro** e só depois rodar o workflow `obs-agent.yml` no repo K8s.
+
+Os dashboards e alertas desta stack consultam `{service_name="mekano-api"}` e
+`{service_name=~"mekano.*|evolution-api"}`.
 
 ## Configuração e provisionamento
 
@@ -184,6 +204,11 @@ docker compose up -d --force-recreate alloy
 
 A infraestrutura é gerenciada por Terraform em [`terraform/`](terraform/README.md)
 e as imagens pelo workflow `.github/workflows/cd.yml`.
+
+> O workflow **CD - Observability** aceita o input **`services`** (`all`,
+> `grafana`, `prometheus`, `loki`, `alloy`). Use `grafana` para atualizar apenas
+> dashboards, sem reiniciar Prometheus/Loki (o storage deles é efêmero e seria
+> zerado). O default continua sendo `all`, preservando o comportamento anterior.
 
 | Onde | URL |
 | ---- | --- |

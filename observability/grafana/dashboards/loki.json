@@ -73,7 +73,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "{service_name=\"application-name-api\"}",
+                                                "expr": "{service_name=\"mekano-api\"}",
                                                 "queryType": "range"
                                             }
                                         },
@@ -140,7 +140,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "{service_name=\"application-name-api\"}\r\n| json\r\n| loggerName=~\".*(WhatsAppOrcamentoRespostaService).*\"",
+                                                "expr": "{service_name=\"mekano-api\"}\r\n| json\r\n| loggerName=~\".*(WhatsAppOrcamentoRespostaService).*\"",
                                                 "queryType": "range"
                                             }
                                         },
@@ -187,7 +187,7 @@
                 "spec": {
                     "id": 11,
                     "title": "ERRORS",
-                    "description": "Conta o numero de Warnings gerados em cada serviço da aplicação application-name API dentro do tempo estipulado.",
+                    "description": "Conta o numero de Warnings gerados em cada serviço da aplicação Mekano API dentro do tempo estipulado.",
                     "links": [],
                     "data": {
                         "kind": "QueryGroup",
@@ -206,7 +206,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(count_over_time({service_name=\"application-name-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*OrdemDeServico.*` [$__range]))",
+                                                "expr": "sum(count_over_time({service_name=\"mekano-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*OrdemDeServico.*` [$__range]))",
                                                 "legendFormat": "Ordem de Serviço",
                                                 "queryType": "range"
                                             }
@@ -228,7 +228,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(count_over_time({service_name=\"application-name-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*NfEntrada.*` [$__range]))",
+                                                "expr": "sum(count_over_time({service_name=\"mekano-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*NfEntrada.*` [$__range]))",
                                                 "legendFormat": "Nota Fiscal (Nfe)",
                                                 "queryType": "range"
                                             }
@@ -250,7 +250,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(count_over_time({service_name=\"application-name-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*Orcamento.*` [$__range]))",
+                                                "expr": "sum(count_over_time({service_name=\"mekano-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*Orcamento.*` [$__range]))",
                                                 "legendFormat": "Orçamento",
                                                 "queryType": "range"
                                             }
@@ -272,7 +272,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(count_over_time({service_name=\"application-name-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*RequisicaoCompra.*` [$__range]))",
+                                                "expr": "sum(count_over_time({service_name=\"mekano-api\"} | json | level = `ERROR` | mdc_domainClass =~ `.*RequisicaoCompra.*` [$__range]))",
                                                 "legendFormat": "Requisição de Compra",
                                                 "queryType": "range"
                                             }
@@ -345,7 +345,7 @@
                 "spec": {
                     "id": 12,
                     "title": "WARNINGS",
-                    "description": "Conta o numero de Warnings gerados em cada serviço da aplicação application-name API dentro do tempo estipulado.",
+                    "description": "Conta o numero de Warnings gerados em cada serviço da aplicação Mekano API dentro do tempo estipulado.",
                     "links": [],
                     "data": {
                         "kind": "QueryGroup",
@@ -364,7 +364,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"WARN\" | loggerName=~\".*(OrdemDeServicoService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"WARN\" | loggerName=~\".*(OrdemDeServicoService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Ordem de Serviço",
                                                 "queryType": "range"
                                             }
@@ -386,7 +386,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"WARN\" | loggerName=~\".*(OrcamentoService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"WARN\" | loggerName=~\".*(OrcamentoService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Orçamento",
                                                 "queryType": "range"
                                             }
@@ -408,7 +408,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"WARN\" | loggerName=~\".*(RequisicaoCompraService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"WARN\" | loggerName=~\".*(RequisicaoCompraService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Req.Compra",
                                                 "queryType": "range"
                                             }
@@ -430,7 +430,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"WARN\" | loggerName=~\".*(NfEntradaService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"WARN\" | loggerName=~\".*(NfEntradaService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Nota Fiscal (NFe)",
                                                 "queryType": "range"
                                             }
@@ -452,7 +452,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"WARN\" | loggerName=~\".*(WhatsAppOrcamentoRespostaService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"WARN\" | loggerName=~\".*(WhatsAppOrcamentoRespostaService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "WhatsApp",
                                                 "queryType": "range"
                                             }
@@ -537,7 +537,7 @@
                 "spec": {
                     "id": 13,
                     "title": "INFO",
-                    "description": "Conta o numero de Logs Informativos gerados em cada serviço da aplicação application-name API dentro do tempo estipulado.",
+                    "description": "Conta o numero de Logs Informativos gerados em cada serviço da aplicação Mekano API dentro do tempo estipulado.",
                     "links": [],
                     "data": {
                         "kind": "QueryGroup",
@@ -556,7 +556,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"INFO\" | loggerName=~\".*(OrdemDeServicoService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"INFO\" | loggerName=~\".*(OrdemDeServicoService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Ordem de Serviço",
                                                 "queryType": "range"
                                             }
@@ -578,7 +578,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"INFO\" | loggerName=~\".*(OrcamentoService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"INFO\" | loggerName=~\".*(OrcamentoService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Orçamento",
                                                 "queryType": "range"
                                             }
@@ -600,7 +600,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"INFO\" | loggerName=~\".*(RequisicaoCompraService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"INFO\" | loggerName=~\".*(RequisicaoCompraService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Req.Compra",
                                                 "queryType": "range"
                                             }
@@ -622,7 +622,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"INFO\" | loggerName=~\".*(NfEntradaService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"INFO\" | loggerName=~\".*(NfEntradaService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "Nota Fiscal (NFe)",
                                                 "queryType": "range"
                                             }
@@ -644,7 +644,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"INFO\" | loggerName=~\".*(WhatsAppOrcamentoRespostaService).*\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"INFO\" | loggerName=~\".*(WhatsAppOrcamentoRespostaService).*\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "WhatsApp",
                                                 "queryType": "range"
                                             }
@@ -737,7 +737,7 @@
                 "kind": "Panel",
                 "spec": {
                     "id": 14,
-                    "title": "Logs application-name API",
+                    "title": "Logs Mekano API",
                     "description": "Apresenta todos os logs da aplicação",
                     "links": [],
                     "data": {
@@ -757,7 +757,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "{service_name=\"application-name-api\"} | json | level=\"ERROR\"",
+                                                "expr": "{service_name=\"mekano-api\"} | json | level=\"ERROR\"",
                                                 "queryType": "range"
                                             }
                                         },
@@ -824,7 +824,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"INFO\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"INFO\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "INFO",
                                                 "queryType": "range"
                                             }
@@ -846,7 +846,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"application-name-api\"} | json | level=\"WARN\" [$__range]\r\n  )\r\n)",
+                                                "expr": "sum(\r\n  count_over_time(\r\n    {service_name=\"mekano-api\"} | json | level=\"WARN\" [$__range]\r\n  )\r\n)",
                                                 "legendFormat": "WARN",
                                                 "queryType": "range"
                                             }
@@ -868,7 +868,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "sum(count_over_time({service_name=\"application-name-api\"} | json | level = `ERROR` [$__range]))",
+                                                "expr": "sum(count_over_time({service_name=\"mekano-api\"} | json | level = `ERROR` [$__range]))",
                                                 "legendFormat": "ERROR",
                                                 "queryType": "range"
                                             }
@@ -996,7 +996,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "builder",
-                                                "expr": "{service_name=\"application-name-api\"} | json | loggerName =~ `.*(OrdemDeServicoService).*`",
+                                                "expr": "{service_name=\"mekano-api\"} | json | loggerName =~ `.*(OrdemDeServicoService).*`",
                                                 "queryType": "range"
                                             }
                                         },
@@ -1062,7 +1062,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "{service_name=\"application-name-api\"}\r\n| json\r\n| loggerName=~\".*(OrcamentoService).*\"",
+                                                "expr": "{service_name=\"mekano-api\"}\r\n| json\r\n| loggerName=~\".*(OrcamentoService).*\"",
                                                 "queryType": "range"
                                             }
                                         },
@@ -1128,7 +1128,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "code",
-                                                "expr": "{service_name=\"application-name-api\"}\r\n| json\r\n| loggerName=~\".*(NfEntradaService|RequisicaoCompraService).*\"",
+                                                "expr": "{service_name=\"mekano-api\"}\r\n| json\r\n| loggerName=~\".*(NfEntradaService|RequisicaoCompraService).*\"",
                                                 "queryType": "range"
                                             }
                                         },
