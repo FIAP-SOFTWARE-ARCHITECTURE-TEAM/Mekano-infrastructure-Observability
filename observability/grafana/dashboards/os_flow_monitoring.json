@@ -1572,7 +1572,7 @@
                     {
                         "kind": "TabsLayoutTab",
                         "spec": {
-                            "title": "Application-name HTTP TRAFFIC",
+                            "title": "Mekano HTTP TRAFFIC",
                             "layout": {
                                 "kind": "GridLayout",
                                 "spec": {

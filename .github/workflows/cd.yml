@@ -3,6 +3,18 @@ name: CD - Observability
 # Execução exclusivamente manual
 on:
   workflow_dispatch:
+    inputs:
+      services:
+        description: "Serviços ECS para forçar novo deployment (all = todos)"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - grafana
+          - prometheus
+          - loki
+          - alloy
 
 permissions:
   id-token: write   # Necessário para autenticação OIDC com a AWS
@@ -28,6 +40,37 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve services to deploy
+        id: resolve-services
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "${{ inputs.services }}" in
+            all)
+              LIST="${{ env.ECS_SERVICE_GRAFANA }} ${{ env.ECS_SERVICE_PROMETHEUS }} ${{ env.ECS_SERVICE_LOKI }} ${{ env.ECS_SERVICE_ALLOY }}"
+              ;;
+            grafana)
+              LIST="${{ env.ECS_SERVICE_GRAFANA }}"
+              ;;
+            prometheus)
+              LIST="${{ env.ECS_SERVICE_PROMETHEUS }}"
+              ;;
+            loki)
+              LIST="${{ env.ECS_SERVICE_LOKI }}"
+              ;;
+            alloy)
+              LIST="${{ env.ECS_SERVICE_ALLOY }}"
+              ;;
+            *)
+              echo "::error::Valor inválido para o input services: ${{ inputs.services }}"
+              exit 1
+              ;;
+          esac
+
+          echo "list=$LIST" >> "$GITHUB_OUTPUT"
+          echo "Serviços que receberão novo deployment: $LIST"
 
       - name: Debug OIDC claims
         run: |
@@ -123,12 +166,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          SERVICES=(
-            "${{ env.ECS_SERVICE_GRAFANA }}"
-            "${{ env.ECS_SERVICE_PROMETHEUS }}"
-            "${{ env.ECS_SERVICE_LOKI }}"
-            "${{ env.ECS_SERVICE_ALLOY }}"
-          )
+          SERVICES=(${{ steps.resolve-services.outputs.list }})
 
           for SERVICE in "${SERVICES[@]}"; do
             echo "::group::Atualizando ${SERVICE}"
@@ -145,12 +183,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          SERVICES=(
-            "${{ env.ECS_SERVICE_GRAFANA }}"
-            "${{ env.ECS_SERVICE_PROMETHEUS }}"
-            "${{ env.ECS_SERVICE_LOKI }}"
-            "${{ env.ECS_SERVICE_ALLOY }}"
-          )
+          SERVICES=(${{ steps.resolve-services.outputs.list }})
 
           if ! aws ecs wait services-stable             --cluster "${{ env.ECS_CLUSTER }}"             --services "${SERVICES[@]}"; then
 
@@ -180,12 +213,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          SERVICES=(
-            "${{ env.ECS_SERVICE_GRAFANA }}"
-            "${{ env.ECS_SERVICE_PROMETHEUS }}"
-            "${{ env.ECS_SERVICE_LOKI }}"
-            "${{ env.ECS_SERVICE_ALLOY }}"
-          )
+          SERVICES=(${{ steps.resolve-services.outputs.list }})
 
           aws ecs describe-services             --cluster "${{ env.ECS_CLUSTER }}"             --services "${SERVICES[@]}"             --query 'services[].{
               Service:serviceName,

@@ -193,7 +193,7 @@
                                             "spec": {
                                                 "editorMode": "code",
                                                 "expr": "avg_over_time(up[$__range]) * 100",
-                                                "legendFormat": "application-name API",
+                                                "legendFormat": "mekano-api",
                                                 "range": true
                                             }
                                         },
@@ -223,7 +223,7 @@
                                     "calcs": [
                                         "lastNotNull"
                                     ],
-                                    "fields": "/^application-name API$/",
+                                    "fields": "",
                                     "values": false
                                 },
                                 "showPercentChange": false,
@@ -279,7 +279,7 @@
                 "spec": {
                     "id": 11,
                     "title": "Nº Quedas Servidor",
-                    "description": "Conta quantas vezes nos ultimos dias o servidor application-name API falhou.",
+                    "description": "Conta quantas vezes nos ultimos dias o servidor Mekano API falhou.",
                     "links": [],
                     "data": {
                         "kind": "QueryGroup",
@@ -424,7 +424,7 @@
                                     "calcs": [
                                         "lastNotNull"
                                     ],
-                                    "fields": "/^\\{__name__=\"up\", instance=\"application-name:8080\", job=\"application-name\\-api\"\\}$/",
+                                    "fields": "",
                                     "values": false
                                 },
                                 "showPercentChange": false,
