@@ -10,7 +10,7 @@ flowchart TD
         API["MEKANO-API<br/>(Quarkus / Micrometer)"]
     end
 
-    subgraph AWS["AWS us-east-2 (ECS Fargate)"]
+    subgraph AWS["AWS us-east-1 (ECS Fargate)"]
         subgraph COLETA["Coleta"]
             PROM[("Prometheus<br/>9090 — privado")]
             ALLOY["Alloy gateway<br/>8080/12345 — privado"]
@@ -62,10 +62,6 @@ Os artefatos de infraestrutura (VPC, ALB, ECS, Cloud Map, ECR) ficam em
 
 | Contexto | Arquivo | O que faz |
 | -------- | ------- | --------- |
-| Falhas no processamento de Ordens de Serviço | Logs `ERROR` da API nos últimos 5 minutos |
-| Falhas na integração Evolution API / WhatsApp | Logs `ERROR` de Evolution/WhatsApp nos últimos 10 minutos |
-| Taxa de erro HTTP 5xx acima de 5% | Taxa de `http_server_requests_seconds_count{status=~"5.."}` > 5% por 5 minutos |
-| Latência p95 das APIs acima de 2s | `histogram_quantile(0.95, …)` > 2s por 5 minutos |
 | **AWS (gateway)** | `config.gateway.alloy` | Escuta a Loki push API em `:8080` e reencaminha ao Loki via `LOKI_PUSH_URL` (descoberto pelo Cloud Map) |
 | **Local (compose)** | `config.alloy` | Descobre containers Docker (`discovery.docker`) e encaminha seus logs ao Loki |
 
@@ -118,6 +114,28 @@ Regras provisionadas no `alerting.yml` (grupo de avaliação de 1 min), notifica
 | Latência p95 das APIs acima de 2s | `histogram_quantile(0.95, …)` > 2s por 5 minutos |
 
 Destinatário configurado em `contact-points.yml` (*Dev - Sistema de Alertas*). O envio de email usa as variáveis `GF_SMTP_*` definidas no `docker-compose.yml`.
+
+## Tecnologias
+
+| Camada | Tecnologia |
+|--------|------------|
+| IaC | Terraform (VPC, ALB, ECS Fargate, Cloud Map, ECR) |
+| Execução | AWS ECS Fargate (tasks standalone: loki, alloy, grafana, prometheus) |
+| Logs | Grafana Alloy (gateway de ingest) + Loki |
+| Métricas | Prometheus (scrape do `/q/metrics` da Mekano-API via API Gateway) |
+| Visualização | Grafana (dashboards + alertas por email/SMTP) |
+| Descoberta de serviço | AWS Cloud Map (`observability.local`) |
+| Desenvolvimento local | Docker Compose (`docker-compose.yml`) |
+
+## APIs (Swagger/Postman)
+
+Este repositório não expõe APIs — é a infraestrutura de observabilidade da plataforma.
+
+- **Visualização**: dashboard do Grafana em produção — `http://<alb-observability>:3000`
+  (dashboards provisionados: `evolution-api-whatsapp`, métricas da API e logs)
+- **API da plataforma** (consumidora desta stack): Swagger de produção em
+  <https://wa6758jsk8.execute-api.us-east-1.amazonaws.com/q/swagger-ui> e coleção
+  Postman/Newman no repositório [Mekano-API](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-API/blob/main/newman/Mekano_API_V2.0.postman_collection.json)
 
 ## Como executar (local)
 
@@ -215,10 +233,6 @@ Variáveis relevantes em `terraform/terraform.tfvars`:
 
 | Variável | Default | Descrição |
 | -------- | ------- | --------- |
-| Falhas no processamento de Ordens de Serviço | Logs `ERROR` da API nos últimos 5 minutos |
-| Falhas na integração Evolution API / WhatsApp | Logs `ERROR` de Evolution/WhatsApp nos últimos 10 minutos |
-| Taxa de erro HTTP 5xx acima de 5% | Taxa de `http_server_requests_seconds_count{status=~"5.."}` > 5% por 5 minutos |
-| Latência p95 das APIs acima de 2s | `histogram_quantile(0.95, …)` > 2s por 5 minutos |
 | `api_metrics_url` | `""` | Endpoint de `/q/metrics` da MEKANO-API no ECS. Vazio = sem scrape. |
 | `alloy_ingest_token` | `""` (gera aleatório) | Token do header de ingestão. |
 | `ephemeral_storage_gib` | `21` | Disco efêmero (21–200 GiB) por task. |
