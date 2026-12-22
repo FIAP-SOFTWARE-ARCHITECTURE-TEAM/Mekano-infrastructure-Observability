@@ -83,6 +83,15 @@ jobs:
           echo "ConfirmaÃ§Ã£o invÃ¡lida para destroy. Informe confirm=destroy."
           exit 1
 
+      - name: Exigir senha do admin do Grafana
+        env:
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        run: |
+          if [ -z "$GRAFANA_ADMIN_PASSWORD" ]; then
+            echo "::error::Secret GRAFANA_ADMIN_PASSWORD ausente ou vazio. Cadastre-o em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -128,12 +137,18 @@ jobs:
 
       - name: Terraform Plan
         if: ${{ github.event.inputs.action == 'plan' || github.event.inputs.action == 'apply' }}
+        env:
+          TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
         run: terraform plan -input=false -no-color
 
       - name: Terraform Apply
         if: ${{ github.event.inputs.action == 'apply' }}
+        env:
+          TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
         run: terraform apply -input=false -auto-approve -no-color
 
       - name: Terraform Destroy
         if: ${{ github.event.inputs.action == 'destroy' }}
+        env:
+          TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
         run: terraform destroy -input=false -auto-approve -no-color

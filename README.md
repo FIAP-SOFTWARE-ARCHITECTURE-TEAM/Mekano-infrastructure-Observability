@@ -227,6 +227,20 @@ docker compose up -d --force-recreate alloy
 A infraestrutura é gerenciada por Terraform em [`terraform/`](terraform/README.md)
 e as imagens pelo workflow `.github/workflows/cd.yml`.
 
+### Senha do admin do Grafana
+
+Não há senha padrão versionada: `grafana_admin_password` é obrigatória (mínimo de
+12 caracteres). O `terraform.yml` a lê do secret `GRAFANA_ADMIN_PASSWORD` e falha
+logo no início se ele estiver vazio. Localmente, use a variável de ambiente
+`TF_VAR_grafana_admin_password`.
+
+### Validação em PR
+
+O workflow `.github/workflows/ci.yml` roda em `pull_request` e em push na `main`:
+`terraform fmt -check`, `terraform validate` (sem backend), `tflint`,
+`promtool check config`, sintaxe dos dashboards e do compose, e SonarCloud com
+quality gate (secret `SONAR_TOKEN`; o passo só é pulado em PR de fork).
+
 > O workflow **CD - Observability** aceita o input **`services`** (`all`,
 > `grafana`, `prometheus`, `loki`, `alloy`). Use `grafana` para atualizar apenas
 > dashboards, sem reiniciar Prometheus/Loki (o storage deles é efêmero e seria

@@ -28,7 +28,10 @@ environment = "prod"
 
 # --- Admin do Grafana --------------------------------------------------------
 # Mantido no task definition porque o Grafana nao tem volume persistente.
-# grafana_admin_password = "sua senha"
+# Obrigatória, sem valor padrão (mínimo de 12 caracteres). No CI vem do secret
+# GRAFANA_ADMIN_PASSWORD; localmente, prefira a variável de ambiente
+# TF_VAR_grafana_admin_password.
+# grafana_admin_password = "<defina-uma-senha-forte>"
 
 # --- Capacidade (valores padrão) ----------------------------------------------
 # ephemeral_storage_gib = 21

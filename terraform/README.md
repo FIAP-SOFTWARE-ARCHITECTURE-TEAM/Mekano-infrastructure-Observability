@@ -100,6 +100,8 @@ Siga a ordem documentada em [`docs/TEARDOWN-LEGACY.md`](docs/TEARDOWN-LEGACY.md)
 cd terraform
 Copy-Item terraform.tfvars.example terraform.tfvars   # ajuste se necessário
 terraform init -backend-config=backend.hcl
+# Obrigatória, sem valor padrão (mínimo de 12 caracteres); nunca versione o valor.
+$env:TF_VAR_grafana_admin_password = Read-Host "Senha do admin do Grafana" -MaskInput
 terraform plan
 terraform apply
 ```
@@ -127,8 +129,13 @@ Em **Settings → Secrets and variables → Actions**:
 | --- | --- | --- |
 | `AWS_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/github-actions-mekano-observability-deploy-role` | `cd.yml` |
 | `AWS_TERRAFORM_ROLE_TO_ASSUME` | `arn:aws:iam::563691830014:role/MekanoObservabilityTerraformRole` | `terraform.yml` |
+| `GRAFANA_ADMIN_PASSWORD` | senha do usuário `admin` do Grafana (mínimo de 12 caracteres) | `terraform.yml` |
+| `SONAR_TOKEN` | token do SonarCloud | `ci.yml` |
 
-Nenhuma chave de acesso estática é necessária — ambos usam OIDC.
+Nenhuma chave de acesso estática é necessária — o acesso à AWS usa OIDC.
+
+Sem o secret `GRAFANA_ADMIN_PASSWORD`, o `terraform.yml` falha logo no início.
+O `destroy` local também exige a variável `TF_VAR_grafana_admin_password`.
 
 ### 5. Primeiro deploy das imagens
 

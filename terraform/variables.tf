@@ -138,5 +138,12 @@ variable "grafana_admin_password" {
   description = "Senha do usuario admin do Grafana. Mantida no task definition para sobreviver a redeploys (o Grafana nao tem volume persistente)."
   type        = string
   sensitive   = true
-  default     = "Admin@123"
+  nullable    = false
+
+  # Sem default: nenhuma senha versionada. Informe via TF_VAR_grafana_admin_password
+  # (no CI, secret GRAFANA_ADMIN_PASSWORD) ou em terraform.tfvars local (ignorado pelo git).
+  validation {
+    condition     = length(trimspace(var.grafana_admin_password)) >= 12
+    error_message = "grafana_admin_password deve ter pelo menos 12 caracteres."
+  }
 }
