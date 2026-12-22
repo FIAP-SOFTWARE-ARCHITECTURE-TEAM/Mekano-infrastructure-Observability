@@ -17,8 +17,7 @@ on:
           - alloy
 
 permissions:
-  id-token: write   # Necessário para autenticação OIDC com a AWS
-  contents: read    # Necessário para fazer checkout do código
+  contents: read
 
 env:
   AWS_REGION: us-east-1
@@ -34,12 +33,15 @@ env:
 
 jobs:
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     name: Build, Push to ECR & Deploy to ECS
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Resolve services to deploy
         id: resolve-services
@@ -81,14 +83,14 @@ jobs:
           echo "$PAYLOAD" | base64 -d | jq '{sub, aud, repository, ref, environment, job_workflow_ref}'
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
 
       # --- GRAFANA ---
       - name: Build Grafana image
