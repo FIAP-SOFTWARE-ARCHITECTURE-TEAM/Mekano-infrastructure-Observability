@@ -1,5 +1,7 @@
 # Mekano - Observabilidade
 
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=FIAP-SOFTWARE-ARCHITECTURE-TEAM_Mekano-infrastructure-Observability&metric=alert_status)](https://sonarcloud.io/summary/overall?id=FIAP-SOFTWARE-ARCHITECTURE-TEAM_Mekano-infrastructure-Observability)
+
 Pilha de observabilidade dos cinco serviços do Mekano (RN-056, CR-012, ADR-026), em Kubernetes, no namespace `observability`: Prometheus (métricas), Loki (logs), Tempo (traces), Alloy (coleta de logs) e Grafana (painéis e alertas).
 
 Substitui a pilha anterior em AWS ECS (Terraform), removida deste repositório.
@@ -73,15 +75,31 @@ kubectl -n observability port-forward svc/grafana 3000:3000
 
 ## Uso local
 
-Com o ambiente `mekano-e2e` (os cinco serviços em Docker Compose), usando a mesma configuração do cluster:
+O `docker-compose.yml` deste repositório sobe só a pilha, com a mesma configuração do cluster:
 
 ```sh
 export GRAFANA_ADMIN_PASSWORD=<senha-local>
-docker compose -p mekano-e2e -f docker-compose.yml -f docker-compose.observability.yml up -d --build
+docker compose -p mekano-e2e up -d
 ```
 
-O comando roda na pasta `mekano-e2e`, cujo `docker-compose.observability.yml` inclui o `docker-compose.yml` deste repositório. Portas em `127.0.0.1`: Grafana 13000, Prometheus 19090, Loki 13100, Tempo 13200.
+Portas em `127.0.0.1`: Grafana 13000, Prometheus 19090, Loki 13100, Tempo 13200.
+
+Para coletar métricas, logs e traces, os cinco serviços precisam estar no mesmo projeto e na mesma rede do Compose, com os nomes `os`, `billing`, `registry`, `supplies` e `execution` (ver [local/prometheus.yml](local/prometheus.yml)) e `OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317`. Os repositórios publicados **não incluem** um Compose único com os cinco serviços.
 
 ## CI
 
-`kustomize build` e `kubeconform`, validação das configurações do Prometheus, Loki, Tempo e Alloy, sintaxe dos painéis, alertas e compose, e SonarCloud com quality gate (secret `SONAR_TOKEN`).
+[ci.yml](.github/workflows/ci.yml), em push e PR para `main`: `kustomize build` e `kubeconform`, validação das configurações do Prometheus, Loki, Tempo e Alloy, sintaxe dos painéis, alertas e compose, e SonarCloud com quality gate (secret `SONAR_TOKEN`).
+
+SonarCloud: [FIAP-SOFTWARE-ARCHITECTURE-TEAM_Mekano-infrastructure-Observability](https://sonarcloud.io/summary/overall?id=FIAP-SOFTWARE-ARCHITECTURE-TEAM_Mekano-infrastructure-Observability). Este repositório só tem configuração e **não tem cobertura de código**.
+
+> **Estado do deploy:** a pilha no cluster **ainda não foi implantada nem validada na AWS** (22/12/2026).
+
+## Repositórios do produto
+
+- [OS (ordem de serviço, rede e cluster)](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-OS-Service-API)
+- [Billing (orçamento e pagamento)](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-Billing-Service-API)
+- [Registry (cadastros)](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-Registry-Service-API)
+- [Supplies (estoque e compras)](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-Supplies-Purchase-Request-Service-API)
+- [Execution (fila e produção)](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-Execution-Service-API)
+- [Serverless (login)](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-Serverless)
+- [Documentação do produto](https://github.com/FIAP-SOFTWARE-ARCHITECTURE-TEAM/Mekano-DOCS)
