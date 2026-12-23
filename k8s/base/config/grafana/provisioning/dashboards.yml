@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: mekano
+    orgId: 1
+    folder: Mekano
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
