@@ -1,0 +1,95 @@
+name: CI - Observability
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  manifests:
+    name: Manifestos Kubernetes
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: kustomize build
+        run: kubectl kustomize k8s/overlays/eks > "$RUNNER_TEMP/rendered.yaml"
+
+      - name: kubeconform (schema dos manifestos)
+        run: |
+          docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary - < "$RUNNER_TEMP/rendered.yaml"
+
+  config:
+    name: Lint das configurações
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Prometheus
+        run: |
+          for file in k8s/base/config/prometheus/prometheus.yml local/prometheus.yml; do
+            docker run --rm --entrypoint promtool -v "$PWD/$file:/prometheus.yml:ro" \
+              prom/prometheus:v3.13.3 check config --syntax-only /prometheus.yml
+          done
+
+      - name: Loki, Tempo e Alloy
+        run: |
+          docker run --rm -v "$PWD/k8s/base/config/loki:/etc/loki:ro" grafana/loki:3.5.0 \
+            -config.file=/etc/loki/loki.yml -verify-config
+          docker run --rm -v "$PWD/k8s/base/config/tempo:/etc/tempo:ro" grafana/tempo:2.8.2 \
+            -config.file=/etc/tempo/tempo.yml -config.verify=true
+          for file in k8s/base/config/alloy/config.alloy local/config.alloy; do
+            docker run --rm -v "$PWD/$file:/config.alloy:ro" grafana/alloy:v1.19.2 validate /config.alloy
+          done
+
+      - name: Dashboards, alertas e docker compose
+        env:
+          # valor apenas para validar a sintaxe do compose
+          GRAFANA_ADMIN_PASSWORD: somente-validacao
+        run: |
+          for file in k8s/base/config/grafana/dashboards/*.json k8s/base/config/grafana/alerting/rules.yml; do
+            jq empty "$file"
+          done
+          if grep -q '"noDataState": "OK"' k8s/base/config/grafana/alerting/rules.yml; then
+            echo "::error::Alerta com noDataState OK (RN-056)."
+            exit 1
+          fi
+          docker compose config --quiet
+
+  sonar:
+    name: SonarCloud (quality gate)
+    permissions:
+      contents: read
+    # Único caso de pulo: PR de fork, que não recebe secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Exigir SONAR_TOKEN
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::Secret SONAR_TOKEN ausente. Cadastre-o em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Análise SonarCloud
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

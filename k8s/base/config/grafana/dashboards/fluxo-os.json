@@ -1,0 +1,222 @@
+{
+  "uid": "mekano-fluxo-os",
+  "title": "Mekano - fluxo de OS",
+  "tags": [
+    "mekano"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "correlacao",
+        "label": "X-Correlation-Id",
+        "type": "textbox",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": ""
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ordens de servico abertas na ultima hora",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mekano-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mekano-prometheus"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{app=\"mekano-os-service\",method=\"POST\",uri=\"/os\",status=~\"2..\"}[1h])) or vector(0)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 2,
+      "title": "Passos do fluxo (rotas da OS)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mekano-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 18,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mekano-prometheus"
+          },
+          "expr": "sum by (method, uri) (rate(http_server_requests_seconds_count{app=\"mekano-os-service\",uri=~\"/os.*\"}[5m]))",
+          "legendFormat": "{{method}} {{uri}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "title": "Falhas definitivas e mensagens invalidas",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mekano-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mekano-prometheus"
+          },
+          "expr": "sum by (app, __name__) ({__name__=~\"os_eventos_falha_definitiva_total|os_eventos_mensagem_invalida_total|billing_outbox_falha_definitiva_total|billing_aviso_falha_definitiva_total|billing_mensagem_invalida_total|execution_falha_definitiva_total|supplies_events_falha_definitiva_total|supplies_outbox_falhas_definitivas_total|supplies_events_invalidos_total\"})",
+          "legendFormat": "{{app}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "Requisicoes por servico",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mekano-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mekano-prometheus"
+          },
+          "expr": "sum by (app) (rate(http_server_requests_seconds_count{app=~\"mekano-.+-service\"}[5m]))",
+          "legendFormat": "{{app}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "title": "Traces recentes que atravessam filas",
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "mekano-tempo"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "mekano-tempo"
+          },
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "query": "{resource.service.name=~\"mekano-.+\" && span.messaging.system=\"aws_sqs\"}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 6,
+      "title": "Logs da correlacao informada (vazio = todos)",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "mekano-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "mekano-loki"
+          },
+          "expr": "{app=~\"mekano-.+-service\"} |= \"$correlacao\"",
+          "queryType": "range"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}

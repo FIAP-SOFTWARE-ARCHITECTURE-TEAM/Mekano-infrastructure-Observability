@@ -1,4 +1,0 @@
-# Valores de bootstrap definidos para este projeto.
-aws_region        = "us-east-1"
-state_bucket_name = "mekano-observability-tfstate"
-lock_table_name   = "mekano-observability-tflock"

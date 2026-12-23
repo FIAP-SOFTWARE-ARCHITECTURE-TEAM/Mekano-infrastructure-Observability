@@ -1,0 +1,1181 @@
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "orgId": 1,
+      "name": "disponibilidade",
+      "folder": "Mekano",
+      "interval": "1m",
+      "rules": [
+        {
+          "uid": "os-fora",
+          "title": "Servico fora: os",
+          "condition": "C",
+          "for": "2m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Nenhuma instancia de mekano-os-service responde a coleta de metricas."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(up{app=\"mekano-os-service\"}) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "billing-fora",
+          "title": "Servico fora: billing",
+          "condition": "C",
+          "for": "2m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Nenhuma instancia de mekano-billing-service responde a coleta de metricas."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(up{app=\"mekano-billing-service\"}) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "registry-fora",
+          "title": "Servico fora: registry",
+          "condition": "C",
+          "for": "2m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Nenhuma instancia de mekano-registry-service responde a coleta de metricas."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(up{app=\"mekano-registry-service\"}) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "supplies-fora",
+          "title": "Servico fora: supplies",
+          "condition": "C",
+          "for": "2m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Nenhuma instancia de mekano-supplies-service responde a coleta de metricas."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(up{app=\"mekano-supplies-service\"}) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "execution-fora",
+          "title": "Servico fora: execution",
+          "condition": "C",
+          "for": "2m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Nenhuma instancia de mekano-execution-service responde a coleta de metricas."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "max(up{app=\"mekano-execution-service\"}) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "lt",
+                      "params": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orgId": 1,
+      "name": "falhas-definitivas",
+      "folder": "Mekano",
+      "interval": "1m",
+      "rules": [
+        {
+          "uid": "os-falha",
+          "title": "OS: falha definitiva (outbox ou DLQ)",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "OS: falha definitiva (outbox ou DLQ) (RN-048). Ver logs de mekano-os-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(os_eventos_falha_definitiva_total{app=\"mekano-os-service\"}[10m]) > 0) or (os_eventos_falha_definitiva_total{app=\"mekano-os-service\"} unless os_eventos_falha_definitiva_total{app=\"mekano-os-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "os-invalida",
+          "title": "OS: mensagem invalida enviada a DLQ",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "OS: mensagem invalida enviada a DLQ (RN-048). Ver logs de mekano-os-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(os_eventos_mensagem_invalida_total{app=\"mekano-os-service\"}[10m]) > 0) or (os_eventos_mensagem_invalida_total{app=\"mekano-os-service\"} unless os_eventos_mensagem_invalida_total{app=\"mekano-os-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "bil-outbox",
+          "title": "Billing: falha definitiva no outbox",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Billing: falha definitiva no outbox (RN-048). Ver logs de mekano-billing-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(billing_outbox_falha_definitiva_total{app=\"mekano-billing-service\"}[10m]) > 0) or (billing_outbox_falha_definitiva_total{app=\"mekano-billing-service\"} unless billing_outbox_falha_definitiva_total{app=\"mekano-billing-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "bil-aviso",
+          "title": "Billing: falha definitiva de aviso WhatsApp",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Billing: falha definitiva de aviso WhatsApp (RN-048). Ver logs de mekano-billing-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(billing_aviso_falha_definitiva_total{app=\"mekano-billing-service\"}[10m]) > 0) or (billing_aviso_falha_definitiva_total{app=\"mekano-billing-service\"} unless billing_aviso_falha_definitiva_total{app=\"mekano-billing-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "bil-invalida",
+          "title": "Billing: mensagem invalida enviada a DLQ",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Billing: mensagem invalida enviada a DLQ (RN-048). Ver logs de mekano-billing-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(billing_mensagem_invalida_total{app=\"mekano-billing-service\"}[10m]) > 0) or (billing_mensagem_invalida_total{app=\"mekano-billing-service\"} unless billing_mensagem_invalida_total{app=\"mekano-billing-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "exe-falha",
+          "title": "Execution: falha definitiva (outbox ou DLQ)",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Execution: falha definitiva (outbox ou DLQ) (RN-048). Ver logs de mekano-execution-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(execution_falha_definitiva_total{app=\"mekano-execution-service\"}[10m]) > 0) or (execution_falha_definitiva_total{app=\"mekano-execution-service\"} unless execution_falha_definitiva_total{app=\"mekano-execution-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "sup-falha",
+          "title": "Supplies: falha definitiva de processamento",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Supplies: falha definitiva de processamento (RN-048). Ver logs de mekano-supplies-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(supplies_events_falha_definitiva_total{app=\"mekano-supplies-service\"}[10m]) > 0) or (supplies_events_falha_definitiva_total{app=\"mekano-supplies-service\"} unless supplies_events_falha_definitiva_total{app=\"mekano-supplies-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "sup-outbox",
+          "title": "Supplies: falha definitiva no outbox",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Supplies: falha definitiva no outbox (RN-048). Ver logs de mekano-supplies-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(supplies_outbox_falhas_definitivas_total{app=\"mekano-supplies-service\"}[10m]) > 0) or (supplies_outbox_falhas_definitivas_total{app=\"mekano-supplies-service\"} unless supplies_outbox_falhas_definitivas_total{app=\"mekano-supplies-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "sup-invalida",
+          "title": "Supplies: mensagem invalida enviada a DLQ",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Supplies: mensagem invalida enviada a DLQ (RN-048). Ver logs de mekano-supplies-service no Loki."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "sum((increase(supplies_events_invalidos_total{app=\"mekano-supplies-service\"}[10m]) > 0) or (supplies_events_invalidos_total{app=\"mekano-supplies-service\"} unless supplies_events_invalidos_total{app=\"mekano-supplies-service\"} offset 10m)) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orgId": 1,
+      "name": "desempenho",
+      "folder": "Mekano",
+      "interval": "1m",
+      "rules": [
+        {
+          "uid": "os-5xx",
+          "title": "Erros 5xx acima de 5%: os",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Mais de 5% das respostas de mekano-os-service sao 5xx."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "(sum(rate(http_server_requests_seconds_count{app=\"mekano-os-service\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{app=\"mekano-os-service\"}[5m])) or vector(0), 0.000001)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0.05
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "os-p95",
+          "title": "Latencia p95 acima de 2s: os",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "p95 de mekano-os-service passou de 2 segundos."
+          },
+          "labels": {
+            "severity": "warning"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{app=\"mekano-os-service\"}[5m]))) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "billing-5xx",
+          "title": "Erros 5xx acima de 5%: billing",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Mais de 5% das respostas de mekano-billing-service sao 5xx."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "(sum(rate(http_server_requests_seconds_count{app=\"mekano-billing-service\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{app=\"mekano-billing-service\"}[5m])) or vector(0), 0.000001)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0.05
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "billing-p95",
+          "title": "Latencia p95 acima de 2s: billing",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "p95 de mekano-billing-service passou de 2 segundos."
+          },
+          "labels": {
+            "severity": "warning"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{app=\"mekano-billing-service\"}[5m]))) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "registry-5xx",
+          "title": "Erros 5xx acima de 5%: registry",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Mais de 5% das respostas de mekano-registry-service sao 5xx."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "(sum(rate(http_server_requests_seconds_count{app=\"mekano-registry-service\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{app=\"mekano-registry-service\"}[5m])) or vector(0), 0.000001)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0.05
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "registry-p95",
+          "title": "Latencia p95 acima de 2s: registry",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "p95 de mekano-registry-service passou de 2 segundos."
+          },
+          "labels": {
+            "severity": "warning"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{app=\"mekano-registry-service\"}[5m]))) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "supplies-5xx",
+          "title": "Erros 5xx acima de 5%: supplies",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Mais de 5% das respostas de mekano-supplies-service sao 5xx."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "(sum(rate(http_server_requests_seconds_count{app=\"mekano-supplies-service\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{app=\"mekano-supplies-service\"}[5m])) or vector(0), 0.000001)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0.05
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "supplies-p95",
+          "title": "Latencia p95 acima de 2s: supplies",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "p95 de mekano-supplies-service passou de 2 segundos."
+          },
+          "labels": {
+            "severity": "warning"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{app=\"mekano-supplies-service\"}[5m]))) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "execution-5xx",
+          "title": "Erros 5xx acima de 5%: execution",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "Mais de 5% das respostas de mekano-execution-service sao 5xx."
+          },
+          "labels": {
+            "severity": "critical"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "(sum(rate(http_server_requests_seconds_count{app=\"mekano-execution-service\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{app=\"mekano-execution-service\"}[5m])) or vector(0), 0.000001)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0.05
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "execution-p95",
+          "title": "Latencia p95 acima de 2s: execution",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "Alerting",
+          "execErrState": "Error",
+          "annotations": {
+            "summary": "p95 de mekano-execution-service passou de 2 segundos."
+          },
+          "labels": {
+            "severity": "warning"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "mekano-prometheus",
+              "model": {
+                "refId": "A",
+                "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{app=\"mekano-execution-service\"}[5m]))) or vector(0)",
+                "instant": true
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

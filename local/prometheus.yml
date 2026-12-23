@@ -1,0 +1,18 @@
+# Compose local: os cinco servicos pelo nome na rede do projeto (no cluster: descoberta, em k8s/config)
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: mekano-servicos
+    metrics_path: /q/metrics
+    static_configs:
+      - targets: ["os:8080"]
+        labels: { app: mekano-os-service }
+      - targets: ["billing:8083"]
+        labels: { app: mekano-billing-service }
+      - targets: ["registry:8081"]
+        labels: { app: mekano-registry-service }
+      - targets: ["supplies:8082"]
+        labels: { app: mekano-supplies-service }
+      - targets: ["execution:8084"]
+        labels: { app: mekano-execution-service }
